@@ -26,7 +26,7 @@ function service_rows(string $where = 'services.status="active"', array $params 
         COUNT(DISTINCT CASE WHEN orders.status='completed' THEN orders.id END) AS completed_orders
         FROM services JOIN categories ON categories.id=services.category_id JOIN users ON users.id=services.seller_id
         LEFT JOIN orders ON orders.service_id=services.id LEFT JOIN reviews ON reviews.order_id=orders.id
-        WHERE ($where)$sellerConstraint GROUP BY services.id ORDER BY services.created_at DESC LIMIT $limit", $params);
+        WHERE ($where)$sellerConstraint GROUP BY services.id,categories.id,users.id ORDER BY services.created_at DESC LIMIT $limit", $params);
 }
 
 function dispute_evidence_map(array $cases): array

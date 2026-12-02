@@ -8,7 +8,7 @@ $services = fetch_all('SELECT services.id,services.title,categories.name AS cate
     CASE WHEN users.is_demo=1 THEN "Demo seller" ELSE "Verified seller" END AS level
     FROM services JOIN categories ON categories.id=services.category_id JOIN users ON users.id=services.seller_id
     LEFT JOIN orders ON orders.service_id=services.id LEFT JOIN reviews ON reviews.order_id=orders.id
-    WHERE services.status="active" GROUP BY services.id ORDER BY services.views DESC,services.created_at DESC LIMIT 4');
+    WHERE services.status="active" GROUP BY services.id,categories.id,users.id ORDER BY services.views DESC,services.created_at DESC LIMIT 4');
 $publicUserCount = (int) scalar('SELECT COUNT(*) FROM users WHERE is_demo=0');
 $marketplaceHasData = (bool) scalar('SELECT COUNT(*) FROM services');
 $demoInstalled = demo_is_installed();
