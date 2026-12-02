@@ -6,6 +6,7 @@ require dirname(__DIR__) . '/includes/database.php';
 require dirname(__DIR__) . '/includes/helpers.php';
 require dirname(__DIR__) . '/includes/platform.php';
 $errors = [];
+if (payment_demo_enabled()) $errors[] = 'PAYMENT_MODE must be hosted_promptpay before accepting real payments.';
 if (!app_is_production()) $errors[] = 'APP_ENV must be production.';
 if (!str_starts_with(app_base_url(), 'https://')) $errors[] = 'APP_URL must use HTTPS.';
 if (preg_match('/^https:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i', app_base_url())) {

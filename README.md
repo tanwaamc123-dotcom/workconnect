@@ -181,3 +181,12 @@ php scripts/reconcile-finance.php
 ```
 
 Rotate `STRIPE_SECRET_KEY` in Stripe Dashboard before deployment. Never reuse a key that has previously been stored in source or shared.
+
+## Payment demo mode
+
+Payments default to `PAYMENT_MODE=demo`, independently of the Demo Console setting.
+Demo top ups credit only demo customers (up to 10,000 THB per request), and demo checkout requires a demo customer and demo service. Stripe API calls are blocked in this mode. Payouts remain an administrator-driven simulation; no bank transfer is executed.
+
+Keep demo balances isolated when moving to real payments. Set `PAYMENT_MODE=hosted_promptpay` to restore the existing Stripe integration, configure the providers, and pass the production gates. Do not process existing real Stripe refunds while in demo mode.
+
+See [the Thai website checklist](WEBSITE_CHECKLIST_TH.md) for demo acceptance checks and later production checks.

@@ -1,0 +1,9 @@
+# WorkConnect on Netlify
+# Netlify does not run PHP, so Netlify serves static assets (CSS/JS/images)
+# from its CDN and proxies every other request to the PHP backend.
+# Set BACKEND_URL only in: Netlify > Site configuration > Environment variables.
+# (Do not declare it in this file: a value here overrides the dashboard.)
+
+[build]
+  command = "sh scripts/netlify-build.sh"
+  publish = "dist"

@@ -134,6 +134,9 @@ function stream_csv(string $filename, array $headers, iterable $rows): never
 
 if (($_GET['page'] ?? '') === 'sync') {
     $user = require_auth();
+    if (!str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json')) {
+        redirect(role_home((string) $user['role']));
+    }
     $orderId = authorized_order_id_for_user($user, (int) ($_GET['order'] ?? 0));
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -143,6 +146,9 @@ if (($_GET['page'] ?? '') === 'sync') {
 
 if (($_GET['page'] ?? '') === 'stream') {
     $user = require_auth();
+    if (!str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'text/event-stream')) {
+        redirect(role_home((string) $user['role']));
+    }
     $orderId = authorized_order_id_for_user($user, (int) ($_GET['order'] ?? 0));
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_write_close();

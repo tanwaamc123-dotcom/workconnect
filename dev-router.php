@@ -5,7 +5,7 @@ declare(strict_types=1);
 $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
 $relative = ltrim($path, '/');
 $blocked = preg_match(
-    '#(^|/)\.|^(?:includes|pages|scripts|tests|storage|tmp|database)(?:/|$)|^(?:README\.md|Dockerfile|render\.yaml|dev-router\.php)$#i',
+    '#(^|/)\.|^(?:includes|pages|scripts|tests|storage|tmp|database|output)(?:/|$)|\.(?:md|ya?ml|sql|sqlite|log|sh|py)$|^(?:Dockerfile|dev-router\.php)$#i',
     $relative
 );
 if ($blocked) {

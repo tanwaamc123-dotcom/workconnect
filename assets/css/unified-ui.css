@@ -1,0 +1,173 @@
+/* WorkConnect: common Apple-style surfaces and controls across every layout. */
+body.apple-shell[data-page][data-theme] {
+ --wc-card-radius:24px;
+ --wc-control-radius:12px;
+ --wc-layout-gap:20px;
+ background:var(--au-bg);
+ color:var(--au-text);
+}
+body.apple-shell[data-page][data-theme] :is(.data-panel,.dashboard-panel,.settings-card,.form-panel,.profile-summary,.purchase-panel,.checkout-summary,.quick-panel,.empty-state,.empty-card,.search-result-card,.onboarding-card,.home-empty,.auth-card,.detail-section,.service-card,.app-service-card,.category-item,.step,.topup-summary,.topup-history,.editor-tips,.faq-item,.activity-panel) {
+ border:1px solid var(--au-line);
+ border-radius:var(--wc-card-radius);
+ background:var(--au-surface);
+ box-shadow:0 8px 28px rgba(20,30,50,.045);
+ min-width:0;
+ box-sizing:border-box;
+}
+body.apple-shell[data-page][data-theme] :is(.data-panel,.dashboard-panel,.settings-card,.form-panel,.detail-section,.quick-panel,.empty-card,.onboarding-card,.editor-tips) { padding:28px; }
+body.apple-shell[data-page][data-theme] :is(.metric-grid,.dashboard-content-grid,.service-grid,.category-grid,.steps-grid,.onboarding-grid,.form-grid,.settings-stack,.editor-layout,.detail-layout,.checkout-layout,.topup-layout) { gap:var(--wc-layout-gap); }
+body.apple-shell[data-page][data-theme] :is(.panel-title,.section-title) { align-items:center; gap:16px; flex-wrap:wrap; }
+body.apple-shell[data-page][data-theme] :is(.settings-card,.form-panel,.data-panel,.dashboard-panel,.detail-section)>h2 { margin:0 0 8px; line-height:1.5; font-size:calc(21px * var(--text-scale,1)); }
+body.apple-shell[data-page][data-theme] :is(.settings-card,.form-panel,.detail-section)>p { margin:0 0 24px; line-height:1.65; color:var(--au-muted); }
+body.apple-shell[data-page][data-theme] :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),select) {
+ min-height:calc(48px * var(--ui-scale,1));
+ height:auto;
+ padding:12px 14px;
+ border:1px solid var(--au-line);
+ border-radius:var(--wc-control-radius);
+ background:var(--au-surface-secondary);
+ color:var(--au-text);
+ font-family:inherit;
+ box-sizing:border-box;
+ max-width:100%;
+ min-width:0;
+}
+body.apple-shell[data-page][data-theme] textarea { border:1px solid var(--au-line); border-radius:var(--wc-control-radius); padding:12px 14px; background:var(--au-surface-secondary); color:var(--au-text); line-height:1.6; max-width:100%; box-sizing:border-box; }
+body.apple-shell[data-page][data-theme] :is(input,textarea,select):focus-visible { outline:3px solid color-mix(in srgb,var(--au-blue) 35%,transparent); outline-offset:2px; border-color:var(--au-blue); }
+body.apple-shell[data-page][data-theme] .form-grid>label:not(.toggle-row) { display:flex; flex-direction:column; gap:8px; min-width:0; line-height:1.5; }
+body.apple-shell[data-page][data-theme] .button { min-height:calc(44px * var(--ui-scale,1)); padding:10px 20px; border-radius:999px; line-height:1.5; white-space:normal; }
+body.apple-shell[data-page][data-theme] .button-dark { background:var(--au-blue); border-color:var(--au-blue); color:#fff; }
+body.apple-shell[data-page][data-theme] .button-light { background:var(--au-surface-solid); border-color:var(--au-line); color:var(--au-text); }
+body.apple-shell[data-page][data-theme] .toggle-row { background:transparent; border:0; border-bottom:1px solid var(--au-line); border-radius:0; padding:18px 0; align-items:center; gap:20px; }
+body.apple-shell[data-page][data-theme] .toggle-row>span { flex:1; min-width:0; }
+body.apple-shell[data-page][data-theme] .toggle-row>i { flex-shrink:0; }
+body.apple-shell[data-page][data-theme] .toggle-row small { line-height:1.6; margin-top:5px; }
+body.apple-shell[data-page][data-theme] :is(.settings-card,.form-panel)>footer { border-top:1px solid var(--au-line); padding-top:20px; margin-top:24px; }
+body.apple-shell[data-page][data-theme] .table-wrap { overflow-x:auto; border-radius:16px; }
+body.apple-shell[data-page][data-theme] table { width:100%; border-collapse:collapse; }
+body.apple-shell[data-page][data-theme] th { background:var(--au-surface-secondary); color:var(--au-muted); }
+body.apple-shell[data-page][data-theme] :is(th,td) { border-bottom-color:var(--au-line); padding:16px; line-height:1.55; }
+body.apple-shell[data-page][data-theme] .app-heading { margin-bottom:28px; }
+body.public-page.apple-shell[data-page][data-theme] :is(.hero,.popular-section,.how-section,.category-strip,.onboarding-strip,.home-activity-section,.demo-section) { background:transparent; }
+body.public-page.apple-shell[data-page][data-theme] .hero:after { opacity:.35; }
+body.public-page.apple-shell[data-page][data-theme] .hero-grid { gap:28px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+body.public-page.apple-shell[data-page][data-theme] .hero h1 { color:var(--au-text); line-height:1.2; }
+body.public-page.apple-shell[data-page][data-theme] .hero-copy>p { color:var(--au-muted); }
+body.public-page.apple-shell[data-page][data-theme] :is(.hero-highlights article,.hero-float,.demo-console) { background:var(--au-surface); border:1px solid var(--au-line); border-radius:20px; box-shadow:var(--au-shadow); color:var(--au-text); }
+body.public-page.apple-shell[data-page][data-theme] .hero-search { background:var(--au-surface); border-color:var(--au-line); border-radius:20px; box-shadow:var(--au-shadow); }
+body.public-page.apple-shell[data-page][data-theme] .hero-search input { background:var(--au-surface-secondary); }
+body.public-page.apple-shell[data-page][data-theme] .category-item { padding:22px 16px; }
+body.public-page.apple-shell[data-page][data-theme] .step { padding:28px; }
+body.public-page.apple-shell[data-page][data-theme] .site-footer { background:var(--au-surface-secondary); border-top:1px solid var(--au-line); color:var(--au-text); }
+body.public-page.apple-shell[data-page][data-theme] .site-footer :is(p,a,.footer-bottom) { color:var(--au-muted); }
+body.public-page.apple-shell[data-page][data-theme] .site-footer .button-dark { color:#fff; }
+body.auth-page.apple-shell[data-page][data-theme] .auth-card { padding:32px; }
+/* Compact toolbars and chat retain their dedicated layout. */
+body.apple-shell[data-page][data-theme] :is(.catalog-toolbar,.chat-panel,.conversation-list,.message-composer) { border-color:var(--au-line); background:var(--au-surface); }
+body.apple-shell[data-page][data-theme] .message-composer textarea { min-height:48px; }
+body.apple-shell[data-page][data-theme] :is(.header-search,.workspace-search,.hero-search) input { min-width:0; }
+@media(max-width:720px) {
+ body.apple-shell[data-page][data-theme] { --wc-card-radius:20px; --wc-layout-gap:16px; }
+ body.apple-shell[data-page][data-theme] :is(.data-panel,.dashboard-panel,.settings-card,.form-panel,.detail-section,.quick-panel,.empty-card,.onboarding-card,.editor-tips) { padding:20px; }
+ body.public-page.apple-shell[data-page][data-theme] .hero-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+ body.public-page.apple-shell[data-page][data-theme] .hero-copy { padding:36px 0 16px; }
+ body.public-page.apple-shell[data-page][data-theme] .hero-media { min-width:0; }
+ body.apple-shell[data-page][data-theme] :is(input,select,textarea) { font-size:max(16px,calc(14px * var(--text-scale,1))); }
+ body.apple-shell[data-page][data-theme] :is(th,td) { padding:12px; }
+ body.apple-shell[data-page][data-theme] .panel-title>* { max-width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+ body.apple-shell[data-page][data-theme] .button { transition:none; }
+ body.apple-shell[data-page][data-theme] .button:hover { transform:none; }
+}
+body.public-page.apple-shell[data-page="home"][data-theme] main { padding-top:24px; }
+body.public-page.apple-shell[data-page][data-theme] .payment-demo-note { width:calc(100% - 40px); max-width:1280px; margin:0 auto 24px; box-sizing:border-box; background:var(--au-blue-soft); color:var(--au-text); border-radius:16px; line-height:1.7; }
+body.public-page.apple-shell[data-page="home"][data-theme] .hero { width:calc(100% - 40px); max-width:1280px; margin-inline:auto; border:1px solid var(--au-line); border-radius:24px; background:var(--au-surface); }
+body.public-page.apple-shell[data-page="home"][data-theme] .hero-grid { width:100%; padding:28px; box-sizing:border-box; }
+body.public-page.apple-shell[data-page="home"][data-theme] .hero-media { border-radius:20px; overflow:hidden; }
+@media(max-width:720px) {
+ body.public-page.apple-shell[data-page="home"][data-theme] .hero-grid { padding:20px; }
+ body.public-page.apple-shell[data-page="home"][data-theme] .hero { border-radius:20px; }
+}
+
+/* Visible application redesign; overrides older page-specific !important rules. */
+body.apple-shell.wc-unified[data-page][data-theme] { background:var(--au-bg)!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-sidebar { background:var(--au-surface-secondary)!important; border-right:1px solid var(--au-line)!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-sidebar nav a { border-radius:12px!important; margin-block:4px; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-sidebar nav a.active { background:#0071e3!important; color:#fff!important; box-shadow:0 4px 12px #0071e325!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-sidebar nav a.active i { color:#fff!important; background:rgba(255,255,255,.15)!important; border-color:transparent!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-topbar { background:var(--au-surface)!important; box-shadow:none!important; border-bottom:1px solid var(--au-line)!important; backdrop-filter:blur(20px); }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-main>* { max-width:1120px; margin-inline:auto; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-main>.app-heading { padding:24px 28px!important; margin-bottom:24px!important; border:1px solid var(--au-line); border-radius:24px; background:var(--au-surface-solid)!important; box-shadow:0 4px 20px #00000004; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .app-heading h1 { font-size:calc(30px * var(--text-scale,1))!important; line-height:1.35!important; letter-spacing:-.025em; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .app-heading-icon { width:52px!important; height:52px!important; border-radius:16px!important; background:var(--au-blue-soft)!important; border:0!important; box-shadow:none!important; }
+body.apple-shell.wc-unified[data-page][data-theme] .button-dark { background:#0071e3!important; color:#fff!important; border-color:#0071e3!important; border-radius:12px!important; box-shadow:none!important; }
+body.apple-shell.wc-unified[data-page][data-theme] .button-light { border-radius:12px!important; background:var(--au-surface-secondary)!important; color:var(--au-text)!important; border-color:var(--au-line)!important; }
+body.apple-shell.wc-unified[data-page][data-theme] :is(.settings-card,.form-panel,.data-panel,.dashboard-panel,.detail-section,.auth-card,.purchase-panel,.checkout-summary,.profile-summary,.quick-panel,.empty-card,.onboarding-card) { border-radius:24px!important; background:var(--au-surface-solid)!important; border:1px solid var(--au-line)!important; box-shadow:0 4px 18px #00000005!important; }
+body.apple-shell.wc-unified[data-page][data-theme] :is(.data-panel,.dashboard-panel)>.panel-title { margin:-28px -28px 24px!important; padding:22px 28px!important; border-bottom:1px solid var(--au-line); border-radius:24px 24px 0 0; background:transparent!important; }
+body.apple-shell.wc-unified[data-page][data-theme] :is(.data-panel,.dashboard-panel)>.panel-title h2 { font-size:calc(20px * var(--text-scale,1))!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .metric-grid article { border-radius:20px!important; box-shadow:none!important; border:1px solid var(--au-line)!important; padding:24px!important; background:var(--au-surface-solid)!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .metric-icon { border-radius:14px!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .onboarding-checklist { padding:0!important; background:transparent!important; }
+body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .onboarding-checklist article { border-radius:12px!important; background:var(--au-surface-secondary)!important; box-shadow:none!important; }
+body.apple-shell.wc-unified[data-page][data-theme] .payment-demo-notice { border:1px solid var(--au-line)!important; padding:12px 18px; border-radius:12px; background:var(--au-blue-soft)!important; }
+body.apple-shell.wc-unified[data-page][data-theme] :is(.form-grid,.auth-form) :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea) { background:var(--au-surface-secondary)!important; border-radius:12px!important; border:1px solid var(--au-line)!important; }
+body.public-page.apple-shell.wc-unified[data-page="home"][data-theme] .hero h1 { font-size:calc(clamp(34px,3.5vw,52px) * var(--text-scale,1))!important; line-height:1.25!important; }
+body.public-page.apple-shell.wc-unified[data-page="home"][data-theme] .hero-grid { min-height:0; }
+body.public-page.apple-shell.wc-unified[data-page="home"][data-theme] .hero-copy { padding-block:28px!important; }
+body.public-page.apple-shell.wc-unified[data-page="home"][data-theme] .hero-media { max-height:560px; }
+@media(max-width:720px) {
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-main>.app-heading { padding:20px!important; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .app-heading h1 { font-size:calc(25px * var(--text-scale,1))!important; }
+ body.apple-shell.wc-unified[data-page][data-theme] :is(.data-panel,.dashboard-panel)>.panel-title { margin:-20px -20px 20px!important; padding:20px!important; }
+ body.public-page.apple-shell.wc-unified[data-page="home"][data-theme] .hero-media { max-height:360px; }
+}
+
+/* Text follows the applied theme, including auto resolved to light or dark. */
+body.apple-shell.wc-unified[data-page][data-theme] :is(.auth-card-header,.app-heading-copy,.panel-title,.section-title,.settings-card,.form-panel,.data-panel,.dashboard-panel) :is(h1,h2,h3) { color:var(--au-text)!important; }
+body.auth-page.apple-shell.wc-unified[data-page][data-theme] .auth-card { color:var(--au-text)!important; }
+body.auth-page.apple-shell.wc-unified[data-page][data-theme] :is(.auth-card-header>p,.auth-switch,.auth-role-note,.form-row,.check-label,.demo-accounts>span,.demo-accounts>span small,.demo-accounts>span strong) { color:var(--au-muted)!important; }
+body.auth-page.apple-shell.wc-unified[data-page][data-theme] :is(.auth-form>label,.auth-form legend,.seller-verification-fields label) { color:var(--au-text)!important; }
+body.auth-page.apple-shell.wc-unified[data-page][data-theme] :is(.auth-switch>a,.form-row>a,#toggle-password) { color:var(--au-blue)!important; }
+body.auth-page.apple-shell.wc-unified[data-page][data-theme] .demo-accounts button { color:var(--au-text)!important; background:var(--au-surface-secondary)!important; border-color:var(--au-line)!important; }
+body.auth-page.apple-shell.wc-unified[data-page][data-theme] .auth-form input::placeholder { color:var(--au-muted)!important; opacity:1; }
+
+/* Mobile messaging opens a contact picker, then a separate conversation. */
+.chat-back { display:none; }
+@media (max-width:720px) {
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .messenger {
+  display:block; height:auto; min-height:0; overflow:hidden; border-radius:20px; box-shadow:none;
+ }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .messenger.is-conversation-picker .chat-panel,
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .messenger.is-thread-open .conversation-list { display:none!important; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list {
+  max-height:none; height:auto; overflow:visible; border-right:0; padding:8px;
+ }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>div { padding:16px 12px; background:transparent; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>a {
+  grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:12px; padding:16px 12px!important;
+  margin:0; border:0; border-bottom:1px solid var(--au-line); border-radius:0!important; box-shadow:none!important; background:transparent!important;
+ }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>a:last-of-type { border-bottom:0; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>a>.message-avatar { width:44px; height:44px; border-radius:50%; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>a strong { font-size:calc(16px * var(--text-scale,1)); line-height:1.4; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>a :is(small,p) { font-size:calc(12px * var(--text-scale,1)); line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .conversation-list>a>b { display:grid; place-items:center; min-width:24px; height:24px; border-radius:999px; background:var(--au-blue); color:#fff; font-size:12px; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .workspace-main:has(.messenger.is-thread-open)>.app-heading { display:none!important; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .messenger.is-thread-open { height:calc(100dvh - 112px); min-height:360px; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .messenger.is-thread-open .chat-panel { display:flex; flex-direction:column; height:100%; min-height:0; padding:0!important; border:0; border-radius:0; overflow:hidden; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-panel>header { display:flex; gap:10px; padding:14px 12px; flex-shrink:0; margin:0; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-back { display:grid; place-items:center; width:40px; height:44px; flex:0 0 40px; color:var(--au-text); border-radius:12px; }
+ .chat-back svg { width:24px; height:24px; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-panel>header>div { min-width:0; flex:1; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-panel>header strong { font-size:calc(16px * var(--text-scale,1)); line-height:1.4; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-panel>header small { display:block; font-size:calc(11px * var(--text-scale,1)); line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-panel>header>.status { display:none; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-progress { flex-shrink:0; padding:10px 16px; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-messages { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:18px 12px; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-messages article { max-width:92%; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .chat-messages article p { font-size:calc(14px * var(--text-scale,1)); line-height:1.6; overflow-wrap:anywhere; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .message-composer { flex-shrink:0; display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:8px; align-items:end; margin:0; padding:12px 10px max(12px,env(safe-area-inset-bottom))!important; border-radius:0!important; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .message-composer textarea { min-width:0; min-height:44px; max-height:120px; font-size:16px; padding:10px 12px; }
+ body.workspace-page.apple-shell.wc-unified[data-page][data-theme] .message-composer .button { min-width:0; min-height:44px; padding:10px 14px; font-size:14px; }
+}
