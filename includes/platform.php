@@ -353,11 +353,18 @@ function initialize_ledger_opening_balances(): void
         )->execute();
         db()->commit();
     } catch (Throwable $error) {
-        if (db()->inTransaction()) {
-            db()->rollBack();
-        }
-        throw $error;
+    app_log('error', 'Ledger opening migration failed.', [
+        'message' => $error->getMessage(),
+        'code' => $error->getCode(),
+        'file' => $error->getFile(),
+        'line' => $error->getLine(),
+    ]);
+
+    if (db()->inTransaction()) {
+        db()->rollBack();
     }
+    throw $error;
+}
 }
 
 function record_order_event(
