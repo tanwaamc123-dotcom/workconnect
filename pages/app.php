@@ -488,6 +488,7 @@ if (in_array($page, ['about', 'about-workspace'], true)):
 
 <?php elseif ($page === 'topup'):
     $stripeCheckoutAvailable = stripe_checkout_is_configured();
+    $topupMinimum = (int) ceil(max(50, topup_minimum_setting(50)));
     $walletBalanceSatang = (int) scalar('SELECT COALESCE(wallet_balance_satang,0) FROM users WHERE id=?', [$user['id']]);
     $walletBalance = satang_to_float($walletBalanceSatang);
     $walletHistory = fetch_all('SELECT * FROM wallet_transactions WHERE user_id=? ORDER BY created_at DESC LIMIT 8', [$user['id']]);
@@ -514,12 +515,7 @@ if (in_array($page, ['about', 'about-workspace'], true)):
                 <article><span><?= e($lang === 'th' ? 'รอตรวจสอบ' : 'Pending review') ?></span><strong><?= money_satang((int) ($walletSummary['pending_sum_satang'] ?? 0)) ?></strong><small><?= e($lang === 'th' ? 'รายการชำระที่ยังไม่ยืนยัน' : 'Unconfirmed payment requests') ?></small></article>
                 <article><span><?= e($lang === 'th' ? 'เติมแล้วทั้งหมด' : 'Completed top ups') ?></span><strong><?= money_satang((int) ($walletSummary['completed_sum_satang'] ?? 0)) ?></strong><small><?= e($lang === 'th' ? 'นับเฉพาะรายการสำเร็จ' : 'Only completed funds') ?></small></article>
             </div>
-            <div class="topup-presets">
-                <button type="button" data-topup-amount="50">฿50</button>
-                <button type="button" data-topup-amount="100">฿100</button>
-                <button type="button" data-topup-amount="300">฿300</button>
-                <button type="button" data-topup-amount="500">฿500</button>
-            </div>
+            <div class="topup-minimum-note"><span><?= icon_svg('topup') ?></span><p><?= e($lang === 'th' ? 'ขั้นต่ำ ฿' . number_format($topupMinimum) . ' ต้องการมากกว่านี้กรอกจำนวนเองได้เลย' : 'Minimum ฿' . number_format($topupMinimum) . '. Need more? Type any amount you want.') ?></p></div>
             <small><?= e($lang === 'th' ? 'หลังชำระสำเร็จ Stripe จะส่งผลกลับมาเพื่อเพิ่มยอดอัตโนมัติ' : 'After payment, Stripe sends the result back so your balance can be credited automatically.') ?></small>
         </div>
         <div class="topup-hero-side">
@@ -552,7 +548,10 @@ if (in_array($page, ['about', 'about-workspace'], true)):
         <p><?= e($stripeCheckoutAvailable ? $paymentInstructions : ($lang === 'th' ? 'ยังไม่สามารถเริ่มชำระเงินได้จนกว่าผู้ดูแลจะตั้งค่า Stripe PromptPay และ webhook ให้ครบ' : 'Payment cannot start until an administrator configures Stripe PromptPay and its webhook.')) ?></p>
         <?php if (!$stripeCheckoutAvailable): ?><div class="flash info" role="status"><span><?= icon_svg('info') ?></span><p><?= e($lang === 'th' ? 'การเติมเงินออนไลน์ยังไม่เปิดใช้งาน ไม่มีการเรียกเก็บเงินหรือสร้างรายการชำระจากหน้านี้' : 'Online top ups are not enabled. This page cannot charge you or create a payment request.') ?></p></div><?php endif; ?>
         <div class="form-grid">
-            <label class="full"><?= e(t('topup_amount', $lang)) ?><input id="topup-amount" type="number" name="amount" min="<?= (int) max(50, topup_minimum_setting(50)) ?>" step="10" value="<?= (int) max(50, topup_minimum_setting(50)) ?>" <?= $stripeCheckoutAvailable ? 'required' : 'disabled' ?>></label>
+            <label class="full topup-amount-field"><?= e(t('topup_amount', $lang)) ?>
+                <span class="topup-amount-input"><b aria-hidden="true">฿</b><input id="topup-amount" type="number" name="amount" min="<?= $topupMinimum ?>" max="1000000" step="1" inputmode="numeric" value="<?= $topupMinimum ?>" placeholder="<?= $topupMinimum ?>" aria-describedby="topup-amount-hint" data-topup-min="<?= $topupMinimum ?>" data-msg-min="<?= e($lang === 'th' ? 'ยอดเติมขั้นต่ำคือ ฿' . number_format($topupMinimum) : 'The minimum top up is ฿' . number_format($topupMinimum)) ?>" data-msg-whole="<?= e($lang === 'th' ? 'กรุณากรอกเป็นจำนวนเต็มบาท' : 'Please enter a whole baht amount') ?>" <?= $stripeCheckoutAvailable ? 'required' : 'disabled' ?>></span>
+                <small id="topup-amount-hint" class="topup-amount-hint" aria-live="polite"><?= e($lang === 'th' ? 'ขั้นต่ำ ฿' . number_format($topupMinimum) . ' กรอกจำนวนที่ต้องการได้เอง' : 'Minimum ฿' . number_format($topupMinimum) . ' — enter any amount you need') ?></small>
+            </label>
             <label class="full"><?= e(t('topup_note', $lang)) ?><input type="text" name="note" placeholder="<?= e(t('topup_note_placeholder', $lang)) ?>" <?= $stripeCheckoutAvailable ? '' : 'disabled' ?>></label>
         </div>
         <footer><button class="button button-dark" <?= $stripeCheckoutAvailable ? '' : 'disabled aria-disabled="true"' ?>><?= e($stripeCheckoutAvailable ? ($lang === 'th' ? 'ไปหน้าชำระเงิน' : 'Continue to payment') : ($lang === 'th' ? 'PromptPay ยังไม่พร้อมใช้งาน' : 'PromptPay is not available yet')) ?></button></footer>
@@ -1260,7 +1259,7 @@ if (in_array($page, ['about', 'about-workspace'], true)):
     <div class="control-switch-grid">
         <article><span><?= e(t('admin_registration_open', $lang)) ?></span><strong><?= ($settings['registration_open']??'1')==='1' ? e($lang === 'th' ? 'เปิดอยู่' : 'On') : e($lang === 'th' ? 'ปิดอยู่' : 'Off') ?></strong><small><?= e(t('admin_registration_open_desc', $lang)) ?></small></article>
         <article><span><?= e(t('admin_seller_auto_approval', $lang)) ?></span><strong><?= ($settings['seller_auto_approval']??'0')==='1' ? e($lang === 'th' ? 'อัตโนมัติ' : 'Automatic') : e($lang === 'th' ? 'อนุมัติมือ' : 'Manual') ?></strong><small><?= e(t('admin_seller_auto_approval_desc', $lang)) ?></small></article>
-        <article><span><?= e(t('admin_demo_mode', $lang)) ?></span><strong><?= ($settings['demo_mode']??'1')==='1' ? e($lang === 'th' ? 'เปิดเดโม' : 'Demo on') : e($lang === 'th' ? 'ปิดเดโม' : 'Demo off') ?></strong><small><?= e(t('admin_demo_mode_desc', $lang)) ?></small></article>
+        <article><span><?= e(t('admin_demo_mode', $lang)) ?></span><strong><?= ($settings['demo_mode']??'0')==='1' ? e($lang === 'th' ? 'เปิดเดโม' : 'Demo on') : e($lang === 'th' ? 'ปิดเดโม' : 'Demo off') ?></strong><small><?= e(t('admin_demo_mode_desc', $lang)) ?></small></article>
         <article><span><?= e(t('admin_maintenance', $lang)) ?></span><strong><?= ($settings['maintenance_mode']??'0')==='1' ? e($lang === 'th' ? 'กำลังซ่อมบำรุง' : 'Maintenance') : e($lang === 'th' ? 'ปกติ' : 'Normal') ?></strong><small><?= e(t('admin_maintenance_desc', $lang)) ?></small></article>
     </div>
 </section>
@@ -1550,7 +1549,7 @@ if (in_array($page, ['about', 'about-workspace'], true)):
     $settings=[]; foreach(fetch_all('SELECT * FROM system_settings') as $setting)$settings[$setting['setting_key']]=$setting['setting_value']; page_heading(t('group_system', $lang),t('admin_settings_title', $lang),t('admin_settings_desc', $lang));
 ?>
 <form method="post" class="settings-stack"><?php post_fields('admin_settings'); ?>
-    <section class="settings-card wide" id="demo">
+    <section class="settings-card wide">
         <h2><?= e(t('admin_platform_config', $lang)) ?></h2>
         <p><?= e(t('admin_platform_config_desc', $lang)) ?></p>
         <div class="form-grid">
@@ -1571,7 +1570,7 @@ if (in_array($page, ['about', 'about-workspace'], true)):
             <label><?= e(t('admin_topup_minimum', $lang)) ?><input type="number" name="topup_minimum" min="50" step="1" value="<?= e($settings['topup_minimum']??'50') ?>"></label>
             <label class="toggle-row"><span><strong><?= e(t('admin_registration_open', $lang)) ?></strong><small><?= e(t('admin_registration_open_desc', $lang)) ?></small></span><input type="checkbox" name="registration_open" <?= ($settings['registration_open']??'1')==='1'?'checked':'' ?>><i></i></label>
             <label class="toggle-row"><span><strong><?= e(t('admin_seller_auto_approval', $lang)) ?></strong><small><?= e(t('admin_seller_auto_approval_desc', $lang)) ?></small></span><input type="checkbox" name="seller_auto_approval" <?= ($settings['seller_auto_approval']??'0')==='1'?'checked':'' ?>><i></i></label>
-            <label class="toggle-row"><span><strong><?= e(t('admin_demo_mode', $lang)) ?></strong><small><?= e(t('admin_demo_mode_desc', $lang)) ?></small></span><input type="checkbox" name="demo_mode" <?= ($settings['demo_mode']??'1')==='1'?'checked':'' ?>><i></i></label>
+            <label class="toggle-row"><span><strong><?= e(t('admin_demo_mode', $lang)) ?></strong><small><?= e(t('admin_demo_mode_desc', $lang)) ?></small></span><input type="checkbox" name="demo_mode" <?= ($settings['demo_mode']??'0')==='1'?'checked':'' ?>><i></i></label>
             <label class="toggle-row"><span><strong><?= e(t('admin_maintenance', $lang)) ?></strong><small><?= e(t('admin_maintenance_desc', $lang)) ?></small></span><input type="checkbox" name="maintenance_mode" <?= ($settings['maintenance_mode']??'0')==='1'?'checked':'' ?>><i></i></label>
         </div>
     </section>
@@ -1594,13 +1593,14 @@ if (in_array($page, ['about', 'about-workspace'], true)):
         </div>
     </section>
     <section class="settings-card wide">
-        <h2><?= e('Regular defaults') ?></h2>
-        <p><?= e('These values become the starting point for guests and new accounts.') ?></p>
+        <h2><?= e($lang === 'th' ? 'ค่าเริ่มต้นสำหรับผู้เยี่ยมชมและบัญชีใหม่' : 'Defaults for guests and new accounts') ?></h2>
+        <p><?= e($lang === 'th' ? 'ค่าเหล่านี้ใช้กับผู้ที่ยังไม่ล็อกอินและบัญชีที่สมัครใหม่เท่านั้น ผู้ใช้เดิมแต่ละคนมีภาษาและธีมของตัวเอง ถ้าต้องการเปลี่ยนภาษาให้ทุกบัญชีที่มีอยู่ ให้ติ๊ก "ใช้ภาษานี้กับบัญชีเดิมทั้งหมด"' : 'These values apply to signed-out visitors and newly created accounts only. Existing users keep their own language and theme; tick "Apply this language to all existing accounts" to change everyone.') ?></p>
         <div class="form-grid">
             <label><?= e(t('settings_theme', $lang)) ?><select name="default_theme"><option value="light" <?= ($settings['default_theme']??'light')==='light'?'selected':'' ?>><?= e(t('settings_theme_light', $lang)) ?></option><option value="dark" <?= ($settings['default_theme']??'light')==='dark'?'selected':'' ?>><?= e(t('settings_theme_dark', $lang)) ?></option><option value="auto" <?= ($settings['default_theme']??'light')==='auto'?'selected':'' ?>><?= e(t('settings_theme_auto', $lang)) ?></option></select></label>
             <label><?= e(t('settings_language', $lang)) ?><select name="default_language"><option value="en" <?= ($settings['default_language']??'en')==='en'?'selected':'' ?>>English</option><option value="th" <?= ($settings['default_language']??'en')==='th'?'selected':'' ?>>ไทย</option></select></label>
             <label><?= e(t('settings_text_size', $lang)) ?><select name="default_text_scale"><option value="small" <?= ($settings['default_text_scale']??'medium')==='small'?'selected':'' ?>><?= e(t('settings_text_small', $lang)) ?></option><option value="medium" <?= ($settings['default_text_scale']??'medium')==='medium'?'selected':'' ?>><?= e(t('settings_text_medium', $lang)) ?></option><option value="large" <?= ($settings['default_text_scale']??'medium')==='large'?'selected':'' ?>><?= e(t('settings_text_large', $lang)) ?></option><option value="xl" <?= ($settings['default_text_scale']??'medium')==='xl'?'selected':'' ?>><?= e(t('settings_text_xl', $lang)) ?></option></select></label>
             <label><?= e(t('settings_ui_size', $lang)) ?><select name="default_ui_scale"><option value="compact" <?= ($settings['default_ui_scale']??'comfortable')==='compact'?'selected':'' ?>><?= e(t('settings_ui_compact', $lang)) ?></option><option value="comfortable" <?= ($settings['default_ui_scale']??'comfortable')==='comfortable'?'selected':'' ?>><?= e(t('settings_ui_comfortable', $lang)) ?></option><option value="roomy" <?= ($settings['default_ui_scale']??'comfortable')==='roomy'?'selected':'' ?>><?= e(t('settings_ui_roomy', $lang)) ?></option></select></label>
+            <label class="toggle-row full"><span><strong><?= e($lang === 'th' ? 'ใช้ภาษานี้กับบัญชีเดิมทั้งหมด' : 'Apply this language to all existing accounts') ?></strong><small><?= e($lang === 'th' ? 'เปลี่ยนภาษาของผู้ใช้ทุกคน (รวมแอดมิน) เป็นภาษาที่เลือกด้านบน ทำครั้งเดียวตอนกดบันทึก ผู้ใช้ยังเปลี่ยนกลับเองได้ในหน้าตั้งค่า' : 'Switches every account, admins included, to the language selected above. Runs once when you save; users can still change it in their own settings.') ?></small></span><input type="checkbox" name="apply_language_to_all"><i></i></label>
             <label class="toggle-row full"><span><strong><?= e(t('settings_email_notifications', $lang)) ?></strong><small><?= e('Default for new accounts') ?></small></span><input type="checkbox" name="default_email_notifications" <?= ($settings['default_email_notifications']??'1')==='1'?'checked':'' ?>><i></i></label>
         </div>
     </section>
@@ -1612,5 +1612,41 @@ if (in_array($page, ['about', 'about-workspace'], true)):
         <footer><button class="button button-dark"><?= e(t('admin_save_settings', $lang)) ?></button></footer>
     </section>
 </form>
+<?php $adminPrefs = admin_ui_preferences($user); ?>
+<form class="settings-card wide" method="post" id="admin-appearance">
+    <?php post_fields('admin_ui_preferences', '?page=admin-settings#admin-appearance'); ?>
+    <h2><?= e($lang === 'th' ? 'ภาษาและธีมของบัญชีแอดมินนี้' : 'Language and theme for this admin account') ?></h2>
+    <p><?= e($lang === 'th' ? 'เปลี่ยนเฉพาะหน้าจอของคุณเอง มีผลทันทีหลังบันทึก' : 'Changes only your own screens. Takes effect as soon as you save.') ?></p>
+    <div class="form-grid">
+        <label><?= e(t('settings_language', $lang)) ?><select name="language"><option value="en" <?= $adminPrefs['language']==='en'?'selected':'' ?>>English</option><option value="th" <?= $adminPrefs['language']==='th'?'selected':'' ?>>ไทย</option></select></label>
+        <label><?= e(t('settings_theme', $lang)) ?><select name="theme"><option value="light" <?= $adminPrefs['theme']==='light'?'selected':'' ?>><?= e(t('settings_theme_light', $lang)) ?></option><option value="dark" <?= $adminPrefs['theme']==='dark'?'selected':'' ?>><?= e(t('settings_theme_dark', $lang)) ?></option><option value="auto" <?= $adminPrefs['theme']==='auto'?'selected':'' ?>><?= e(t('settings_theme_auto', $lang)) ?></option></select></label>
+        <label><?= e(t('settings_ui_size', $lang)) ?><select name="ui_scale"><option value="compact" <?= $adminPrefs['ui_scale']==='compact'?'selected':'' ?>><?= e(t('settings_ui_compact', $lang)) ?></option><option value="comfortable" <?= $adminPrefs['ui_scale']==='comfortable'?'selected':'' ?>><?= e(t('settings_ui_comfortable', $lang)) ?></option><option value="roomy" <?= $adminPrefs['ui_scale']==='roomy'?'selected':'' ?>><?= e(t('settings_ui_roomy', $lang)) ?></option></select></label>
+    </div>
+    <footer><button class="button button-dark"><?= e($lang === 'th' ? 'บันทึกภาษาและธีมของฉัน' : 'Save my language and theme') ?></button></footer>
+</form>
+<?php
+$demoEnabled = ($settings['demo_mode'] ?? '0') === '1';
+$demoInstalledNow = demo_is_installed();
+$demoStats = $demoInstalledNow ? [
+    ($lang === 'th' ? 'ผู้ใช้' : 'Users') => (int) scalar('SELECT COUNT(*) FROM users WHERE is_demo=1'),
+    ($lang === 'th' ? 'บริการ' : 'Services') => (int) scalar('SELECT COUNT(*) FROM services WHERE is_demo=1'),
+    ($lang === 'th' ? 'คำสั่งซื้อ' : 'Orders') => (int) scalar('SELECT COUNT(*) FROM orders WHERE is_demo=1'),
+] : [];
+?>
+<section class="settings-card wide" id="demo-tools">
+    <h2><?= e($lang === 'th' ? 'ข้อมูลเดโม' : 'Demo data') ?></h2>
+    <?php if (!$demoEnabled): ?>
+        <p><?= e($lang === 'th' ? 'โหมดเดโมปิดอยู่ เปิดสวิตช์ "โหมดเดโม" ด้านบนแล้วกดบันทึก จากนั้นปุ่มติดตั้งข้อมูลเดโมจะแสดงที่นี่' : 'Demo mode is off. Turn on "Demo mode" above and save; the install button will then appear here.') ?></p>
+        <?php if ($demoInstalledNow): ?><p><strong><?= e($lang === 'th' ? 'หมายเหตุ: ยังมีข้อมูลเดโมค้างอยู่ในฐานข้อมูล เปิดโหมดเดโมเพื่อล้างข้อมูลนี้' : 'Note: demo records are still in the database. Turn demo mode on to clear them.') ?></strong></p><?php endif; ?>
+    <?php elseif (!$demoInstalledNow): ?>
+        <p><?= e($lang === 'th' ? 'โหมดเดโมเปิดอยู่ แต่ยังไม่มีข้อมูลเดโม กดปุ่มด้านล่างเพื่อสร้างผู้ใช้ บริการ และคำสั่งซื้อตัวอย่าง ข้อมูลจริงจะไม่ถูกแตะต้อง' : 'Demo mode is on, but no demo data is installed yet. Install sample users, services, and orders below. Real data is not touched.') ?></p>
+        <form method="post"><?php post_fields('install_demo', '?page=admin-settings#demo-tools'); ?><footer><button class="button button-dark" type="submit"><?= e($lang === 'th' ? 'ติดตั้งข้อมูลเดโม' : 'Install demo data') ?></button></footer></form>
+    <?php else: ?>
+        <p><?= e($lang === 'th' ? 'ข้อมูลเดโมพร้อมใช้งาน ล็อกอินด้วยบัญชีด้านล่างเพื่อทดลองแต่ละบทบาท' : 'Demo data is active. Sign in with the accounts below to try each role.') ?></p>
+        <div class="control-switch-grid"><?php foreach ($demoStats as $label => $count): ?><article><span><?= e($label) ?></span><strong><?= (int) $count ?></strong></article><?php endforeach; ?></div>
+        <p><?= e($lang === 'th' ? 'บัญชีเดโม (รหัสผ่าน Demo1234!):' : 'Demo accounts (password Demo1234!):') ?> customer@workconnect.test · seller@workconnect.test · admin@workconnect.test</p>
+        <form method="post" data-confirm="<?= e($lang === 'th' ? 'ลบข้อมูลเดโมทั้งหมดใช่หรือไม่? ข้อมูลจริงจะยังอยู่' : 'Remove all demo data? Real data is kept.') ?>"><?php post_fields('clear_demo', '?page=admin-settings#demo-tools'); ?><footer><a class="button button-light" href="?page=login"><?= e($lang === 'th' ? 'ไปหน้าล็อกอิน' : 'Go to sign in') ?></a> <button class="button button-danger" type="submit"><?= e($lang === 'th' ? 'ล้างข้อมูลเดโม' : 'Clear demo data') ?></button></footer></form>
+    <?php endif; ?>
+</section>
 <section class="settings-card wide"><h2><?= e($lang === 'th' ? 'ความปลอดภัยบัญชีแอดมิน' : 'Administrator account security') ?></h2><p><?= e($lang === 'th' ? 'MFA รหัสผ่าน และเซสชันถูกแยกไปยังหน้าที่แอดมินทุกบทบาทเข้าถึงได้' : 'MFA, password, and session controls are available to every administrator role on a separate page.') ?></p><a class="button button-light" href="?page=admin-security"><?= e($lang === 'th' ? 'เปิดหน้าความปลอดภัย' : 'Open security') ?></a></section>
 <?php endif; ?>

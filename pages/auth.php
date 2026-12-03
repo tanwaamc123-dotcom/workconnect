@@ -13,7 +13,7 @@
     $storyTitle = $isRegister ? 'A calmer way to turn an idea into finished work.' : 'Pick up exactly where the project left off.';
     $storyCopy = $isRegister ? 'Find the right specialist, agree on the work, and keep every milestone in one shared view.' : 'Projects, conversations, payments, and progress stay connected from the first brief to final delivery.';
     ?>
-    <a class="brand auth-brand" href="?page=home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>WorkConnect</span></a>
+    <a class="brand auth-brand" href="?page=home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e(site_name_setting()) ?></span></a>
     <section class="auth-story" aria-labelledby="auth-story-title">
         <span class="auth-story-orb auth-story-orb-a" aria-hidden="true"></span>
         <span class="auth-story-orb auth-story-orb-b" aria-hidden="true"></span>
@@ -56,7 +56,7 @@
     <section class="auth-card">
         <header class="auth-card-header">
             <span class="auth-kicker"><?= $isMfa ? 'Protected admin access' : ($isForgot || $isReset ? 'Account recovery' : ($isLogin ? 'Welcome back' : 'Start something great')) ?></span>
-            <h1><?= $isMfa ? 'Verify your sign in' : ($isForgot ? 'Reset your password' : ($isReset ? 'Choose a new password' : ($isLogin ? 'Sign in to WorkConnect' : 'Create your account'))) ?></h1>
+            <h1><?= $isMfa ? 'Verify your sign in' : ($isForgot ? 'Reset your password' : ($isReset ? 'Choose a new password' : ($isLogin ? 'Sign in to ' . e(site_name_setting()) : 'Create your account'))) ?></h1>
             <p><?= $isMfa ? 'Enter the six-digit code from your authenticator app.' : ($isForgot ? 'Enter your email and we will send a secure reset link.' : ($isReset ? 'Use a strong password you have not used before.' : ($isLogin ? 'Continue to your projects and conversations.' : 'Join as a customer or seller.'))) ?></p>
         </header>
         <?php foreach (pull_flashes() as $flash): ?><div class="flash <?= e($flash['type']) ?>" role="status"><span><?= icon_svg($flash['type'] === 'error' ? 'shield' : 'info') ?></span><p><?= e($flash['message']) ?></p></div><?php endforeach; ?>

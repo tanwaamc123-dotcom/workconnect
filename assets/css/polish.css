@@ -1,0 +1,232 @@
+/*
+ * WorkConnect visual polish: livelier page headers, demo live-activity
+ * popups, social proof on the home page, and small-screen fixes.
+ * Loaded last, so selectors match the specificity used by apple-ui.css.
+ */
+
+/* ---------------------------------------------------------------- *
+ * 1. Page headers in the workspace: soft branded banner.
+ * ---------------------------------------------------------------- */
+body.workspace-page.apple-shell[data-page][data-theme] .workspace-main .app-heading{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    padding:22px 26px;
+    border:1px solid rgba(15,23,42,.06);
+    border-radius:26px;
+    background:
+        radial-gradient(circle at 8% 0%,rgba(0,113,227,.13),transparent 42%),
+        radial-gradient(circle at 96% 110%,rgba(52,199,89,.12),transparent 46%),
+        linear-gradient(180deg,#ffffff,#f6f8fc);
+    box-shadow:0 14px 40px rgba(15,23,42,.05);
+}
+body.workspace-page.apple-shell[data-page][data-theme] .workspace-main .app-heading::after{
+    content:"";
+    position:absolute;
+    z-index:-1;
+    right:-30px;
+    top:-40px;
+    width:260px;
+    height:180px;
+    opacity:.55;
+    background-image:radial-gradient(rgba(0,113,227,.22) 1.2px,transparent 1.3px);
+    background-size:14px 14px;
+    -webkit-mask-image:radial-gradient(closest-side,#000,transparent);
+    mask-image:radial-gradient(closest-side,#000,transparent);
+    pointer-events:none;
+}
+body.workspace-page.apple-shell.theme-dark[data-page][data-theme] .workspace-main .app-heading{
+    border-color:rgba(255,255,255,.08);
+    background:
+        radial-gradient(circle at 8% 0%,rgba(10,132,255,.22),transparent 42%),
+        radial-gradient(circle at 96% 110%,rgba(48,209,88,.14),transparent 46%),
+        linear-gradient(180deg,#141c2b,#0f1623);
+    box-shadow:0 14px 40px rgba(0,0,0,.25);
+}
+body.workspace-page.apple-shell.theme-dark[data-page][data-theme] .workspace-main .app-heading::after{
+    background-image:radial-gradient(rgba(120,180,255,.25) 1.2px,transparent 1.3px);
+}
+@media (prefers-color-scheme:dark){
+    body.workspace-page.apple-shell.theme-auto[data-page][data-theme] .workspace-main .app-heading{
+        border-color:rgba(255,255,255,.08);
+        background:
+            radial-gradient(circle at 8% 0%,rgba(10,132,255,.22),transparent 42%),
+            radial-gradient(circle at 96% 110%,rgba(48,209,88,.14),transparent 46%),
+            linear-gradient(180deg,#141c2b,#0f1623);
+    }
+}
+
+/* ---------------------------------------------------------------- *
+ * 2. Home: social proof line.
+ * ---------------------------------------------------------------- */
+.trust-line .avatar-stack.is-people{display:inline-flex}
+.trust-line .avatar-stack.is-people i{
+    display:inline-grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    margin-left:-8px;
+    border:2px solid #fff;
+    border-radius:50%;
+    color:#fff;
+    font-size:11px;
+    font-style:normal;
+    font-weight:700;
+}
+.trust-line .avatar-stack.is-people i:first-child{margin-left:0}
+.trust-line .avatar-stack.is-people i:nth-child(1){background:#0071e3}
+.trust-line .avatar-stack.is-people i:nth-child(2){background:#34c759}
+.trust-line .avatar-stack.is-people i:nth-child(3){background:#ff9f0a}
+.trust-line .avatar-stack.is-people i:nth-child(4){background:#af52de}
+.trust-line .avatar-stack.is-people i:nth-child(5){background:#1d1d1f;font-size:13px}
+.demo-pill{
+    display:inline-block;
+    margin-left:4px;
+    padding:1px 7px;
+    border-radius:999px;
+    background:rgba(255,159,10,.14);
+    color:#b25e00;
+    font-size:10px;
+    font-style:normal;
+    font-weight:700;
+    letter-spacing:.02em;
+    vertical-align:1px;
+}
+
+/* ---------------------------------------------------------------- *
+ * 3. Demo live activity popup (bottom-left).
+ * ---------------------------------------------------------------- */
+.wc-live-activity{
+    position:fixed;
+    left:20px;
+    bottom:20px;
+    z-index:60;
+    max-width:min(360px,calc(100vw - 40px));
+    pointer-events:none;
+}
+.wc-live-card{
+    pointer-events:auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 12px 12px 12px;
+    border:1px solid rgba(15,23,42,.07);
+    border-radius:18px;
+    color:#1d1d1f;
+    text-decoration:none;
+    background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:saturate(1.6) blur(18px);
+    backdrop-filter:saturate(1.6) blur(18px);
+    box-shadow:0 18px 50px rgba(15,23,42,.16);
+    animation:wc-live-in .55s cubic-bezier(.16,1,.3,1) both;
+}
+.wc-live-card.is-leaving{animation:wc-live-out .35s ease both}
+.wc-live-card:hover{box-shadow:0 22px 60px rgba(15,23,42,.2)}
+.wc-live-avatar{
+    position:relative;
+    display:grid;
+    flex:0 0 42px;
+    place-items:center;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    color:#fff;
+    font-weight:700;
+    background:linear-gradient(145deg,#0071e3,#5e5ce6);
+}
+.wc-live-card.is-review .wc-live-avatar{background:linear-gradient(145deg,#ff9f0a,#ff6b00)}
+.wc-live-card.is-join .wc-live-avatar{background:linear-gradient(145deg,#34c759,#00a36c)}
+.wc-live-card.is-save .wc-live-avatar{background:linear-gradient(145deg,#af52de,#ff2d55)}
+.wc-live-avatar i{
+    position:absolute;
+    right:-4px;
+    bottom:-4px;
+    display:grid;
+    place-items:center;
+    width:20px;
+    height:20px;
+    border:2px solid #fff;
+    border-radius:50%;
+    color:#1d1d1f;
+    background:#fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+.wc-live-avatar i svg{width:12px;height:12px}
+.wc-live-copy{display:grid;gap:1px;min-width:0;font-size:12px;line-height:1.35}
+.wc-live-copy strong{font-size:12.5px}
+.wc-live-copy>span{overflow:hidden;color:#3a3a3c;text-overflow:ellipsis;white-space:nowrap}
+.wc-live-copy small{display:flex;align-items:center;gap:6px;color:#86868b;font-size:11px}
+.wc-live-copy small b{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#34c759;
+    box-shadow:0 0 0 0 rgba(52,199,89,.5);
+    animation:wc-live-dot 1.8s ease-out infinite;
+}
+.wc-live-close{
+    display:grid;
+    flex:0 0 26px;
+    place-items:center;
+    width:26px;
+    height:26px;
+    margin-left:auto;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    color:#86868b;
+    background:transparent;
+    cursor:pointer;
+}
+.wc-live-close:hover{background:rgba(0,0,0,.06);color:#1d1d1f}
+.wc-live-close svg{width:14px;height:14px}
+.theme-dark .wc-live-card{border-color:rgba(255,255,255,.1);color:#f5f5f7;background:rgba(28,28,30,.88)}
+.theme-dark .wc-live-copy>span{color:#d1d1d6}
+.theme-dark .wc-live-avatar i{border-color:#1c1c1e;color:#f5f5f7;background:#2c2c2e}
+
+@keyframes wc-live-in{
+    from{opacity:0;transform:translateY(16px) scale(.96)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes wc-live-out{
+    to{opacity:0;transform:translateY(10px) scale(.97)}
+}
+@keyframes wc-live-dot{
+    0%{box-shadow:0 0 0 0 rgba(52,199,89,.5)}
+    100%{box-shadow:0 0 0 8px rgba(52,199,89,0)}
+}
+
+/* ---------------------------------------------------------------- *
+ * 4. Small screens.
+ * ---------------------------------------------------------------- */
+@media (max-width:640px){
+    /* Metric cards: icon moves to the top row instead of covering the label. */
+    body.apple-shell[data-page] .metric-grid article{
+        flex-direction:column!important;
+        align-items:flex-start!important;
+        min-height:0!important;
+        padding:16px!important;
+    }
+    body.apple-shell[data-page] .metric-grid article .metric-icon{
+        position:static!important;
+        order:-1;
+        width:34px!important;
+        height:34px!important;
+        margin-bottom:12px;
+        border-radius:11px!important;
+    }
+    body.apple-shell[data-page] .metric-grid article .metric-icon .wc-icon{width:18px;height:18px}
+    body.apple-shell[data-page] .metric-grid article>strong{margin-top:0!important;font-size:26px!important}
+    body.apple-shell[data-page] .metric-grid article>small{line-height:1.35}
+
+    body.workspace-page.apple-shell[data-page][data-theme] .workspace-main .app-heading{
+        padding:18px;
+        border-radius:22px;
+    }
+
+    .wc-live-activity{left:12px;right:12px;bottom:12px;max-width:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+    .wc-live-card,.wc-live-card.is-leaving,.wc-live-copy small b{animation:none!important}
+}

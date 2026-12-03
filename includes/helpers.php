@@ -30,7 +30,14 @@ function is_internal_path(string $value): bool
 function safe_return_to(?string $value, string $fallback = '?page=home'): string
 {
     $candidate = trim((string) $value);
-    return is_internal_path($candidate) ? $candidate : $fallback;
+    if (!is_internal_path($candidate)) {
+        return $fallback;
+    }
+    parse_str((string) parse_url($candidate, PHP_URL_QUERY), $query);
+    if (in_array((string) ($query['page'] ?? ''), ['sync', 'stream'], true)) {
+        return $fallback;
+    }
+    return $candidate;
 }
 
 function redirect_back(string $fallback = '?page=home'): never
@@ -54,6 +61,63 @@ function demo_management_allowed(?array $user = null): bool
     return demo_mode_enabled() && !empty($user) && ($user['role'] ?? '') === 'admin';
 }
 
+/** Demo storytelling (busy marketplace feel) is only shown while demo data is live. */
+function demo_showcase_active(): bool
+{
+    return demo_mode_enabled() && demo_is_installed();
+}
+
+/** Member count shown on the public home page while the demo showcase is active. */
+function demo_showcase_member_count(): int
+{
+    $since = (string) (scalar('SELECT MIN(created_at) FROM users WHERE is_demo=1') ?? '');
+    $days = $since !== '' ? max(0, (int) floor((time() - (int) strtotime($since)) / 86400)) : 0;
+    return 2480 + min($days, 365) * 9;
+}
+
+/**
+ * A short, believable activity feed for demo mode: people ordering, reviewing and
+ * joining, built from the demo services that actually exist.
+ */
+function demo_activity_feed(string $lang, int $limit = 8): array
+{
+    $services = fetch_all('SELECT s.id,s.title FROM services s WHERE s.is_demo=1 ORDER BY s.id');
+    if (!$services) {
+        return [];
+    }
+    $namesTh = ['ณัฐ', 'พลอย', 'ภูมิ', 'มายด์', 'ต้นข้าว', 'ปาล์ม', 'เฟิร์น', 'กาย', 'ใบเตย', 'นนท์', 'แพรว', 'บอส', 'ฝน', 'ไอซ์', 'จูน', 'เจมส์'];
+    $initials = ['ก.', 'ส.', 'ร.', 'พ.', 'ศ.', 'ว.', 'ธ.', 'ช.', 'น.', 'อ.'];
+    $cities = ['กรุงเทพฯ', 'เชียงใหม่', 'ขอนแก่น', 'ภูเก็ต', 'ชลบุรี', 'นนทบุรี', 'หาดใหญ่', 'โคราช'];
+    $citiesEn = ['Bangkok', 'Chiang Mai', 'Khon Kaen', 'Phuket', 'Chonburi', 'Nonthaburi', 'Hat Yai', 'Korat'];
+    $namesEn = ['Nat', 'Ploy', 'Poom', 'Mind', 'Tonkhao', 'Palm', 'Fern', 'Guy', 'Baitoey', 'Non', 'Praew', 'Boss', 'Fon', 'Ice', 'June', 'James'];
+    $feed = [];
+    for ($i = 0; $i < $limit; $i++) {
+        $service = $services[random_int(0, count($services) - 1)];
+        $n = random_int(0, count($namesTh) - 1);
+        $c = random_int(0, count($cities) - 1);
+        $kind = ['order', 'order', 'order', 'review', 'join', 'save'][random_int(0, 5)];
+        $name = $lang === 'th' ? $namesTh[$n] . ' ' . $initials[random_int(0, count($initials) - 1)] : $namesEn[$n] . ' ' . chr(random_int(65, 90)) . '.';
+        $city = $lang === 'th' ? $cities[$c] : $citiesEn[$c];
+        $minutes = random_int(1, 14);
+        $title = (string) $service['title'];
+        $message = match ($kind) {
+            'order' => $lang === 'th' ? "จ้างงาน \"$title\"" : "hired \"$title\"",
+            'review' => $lang === 'th' ? 'ให้ ' . random_int(4, 5) . " ดาวกับ \"$title\"" : 'rated "' . $title . '" ' . random_int(4, 5) . ' stars',
+            'save' => $lang === 'th' ? "บันทึก \"$title\" ไว้ดูภายหลัง" : "saved \"$title\" for later",
+            default => $lang === 'th' ? 'เพิ่งสมัครสมาชิก WorkConnect' : 'just joined WorkConnect',
+        };
+        $feed[] = [
+            'kind' => $kind,
+            'name' => $name,
+            'city' => $city,
+            'message' => $message,
+            'ago' => $lang === 'th' ? "$minutes นาทีที่แล้ว" : "$minutes min ago",
+            'href' => $kind === 'join' ? '?page=register' : '?page=service-detail&id=' . (int) $service['id'],
+        ];
+    }
+    return $feed;
+}
+
 function slugify_text(string $value): string
 {
     $value = trim(mb_strtolower($value));
@@ -62,15 +126,48 @@ function slugify_text(string $value): string
     return $value !== '' ? $value : 'item';
 }
 
+/**
+ * Finds the illustration in assets/images/services/demo that depicts a service,
+ * so every cover matches its title and shares one visual style.
+ */
+function matched_service_illustration(string $title): ?string
+{
+    static $files = null;
+    $directory = dirname(__DIR__) . '/assets/images/services/demo';
+    if ($files === null) {
+        $files = [];
+        foreach (glob($directory . '/*.webp') ?: [] as $path) {
+            $files[preg_replace('/^\d+-/', '', basename($path, '.webp'))] = 'assets/images/services/demo/' . basename($path);
+        }
+    }
+    $slug = slugify_text($title);
+    if ($slug === '') return null;
+    $aliases = [
+        'brand-identity-logo' => 'brand-identity-system',
+        'powerpoint-presentation' => 'pitch-deck-presentation',
+        'pitch-deck-redesign' => 'analytics-dashboard-design',
+        'e-commerce-website' => 'e-commerce-store-setup',
+        'social-media-post-set' => 'social-media-content-kit',
+        'photo-retouching' => 'portrait-retouching',
+        'logo-design' => 'logo-design-package',
+        'translation' => 'thai-english-translation',
+        'voiceover' => 'professional-voiceover',
+    ];
+    $key = $aliases[$slug] ?? $slug;
+    return $files[$key] ?? null;
+}
+
 function service_cover_path(array $service): string
 {
     $thumbnail = trim((string) ($service['thumbnail'] ?? ''));
+    // 1. A cover the seller uploaded (or an explicit asset path) always wins.
     if ($thumbnail !== '' && $thumbnail !== 'website') {
         if (is_upload_reference($thumbnail)) return upload_url($thumbnail);
         if (str_starts_with($thumbnail, 'assets/') && is_file(dirname(__DIR__) . '/' . $thumbnail)) return $thumbnail;
-        $legacy = dirname(__DIR__) . '/assets/images/services/titles/' . slugify_text((string) ($service['title'] ?? '')) . '.jpg';
-        if (is_file($legacy)) return 'assets/images/services/titles/' . basename($legacy);
     }
+    // 2. A matching illustration from the consistent 3D cover set.
+    $matched = matched_service_illustration((string) ($service['title'] ?? ''));
+    if ($matched !== null) return $matched;
 
     $query = http_build_query([
         'title' => (string) ($service['title'] ?? 'Creative Service'),
@@ -470,6 +567,9 @@ function onboarding_checklist_html(string $role, ?array $user, string $lang): st
     }
 
     $doneCount = count(array_filter($items, fn($item) => $item['done']));
+    if ($doneCount === count($items)) {
+        return ''; // Everything is done: the checklist would only be clutter.
+    }
     ob_start(); ?>
 <section class="data-panel onboarding-panel">
     <div class="panel-title">
@@ -1716,6 +1816,11 @@ function site_name_setting(string $default = 'WorkConnect'): string
     return (string) system_setting('site_name', $default);
 }
 
+function site_tagline_setting(string $default = 'Connect. Collaborate. Succeed.'): string
+{
+    return (string) system_setting('site_tagline', $default);
+}
+
 function support_email_setting(string $default = 'hello@workconnect.test'): string
 {
     return (string) system_setting('support_email', $default);
@@ -1787,9 +1892,15 @@ function promptpay_id_setting(string $default = ''): string
     return (string) system_setting('promptpay_id', $default);
 }
 
-function system_setting(string $key, mixed $default = ''): mixed
+function &system_settings_cache(): ?array
 {
     static $cache = null;
+    return $cache;
+}
+
+function system_setting(string $key, mixed $default = ''): mixed
+{
+    $cache = &system_settings_cache();
     if ($cache === null) {
         $cache = [];
         foreach (fetch_all('SELECT setting_key, setting_value FROM system_settings') as $row) {
@@ -1803,6 +1914,11 @@ function system_setting(string $key, mixed $default = ''): mixed
 function set_system_setting(string $key, string $value): void
 {
     db()->prepare('INSERT INTO system_settings (setting_key,setting_value,updated_at) VALUES (?,?,CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=CURRENT_TIMESTAMP')->execute([$key, $value]);
+    // Keep the per-request cache in step so later reads in the same request see the new value.
+    $cache = &system_settings_cache();
+    if ($cache !== null) {
+        $cache[$key] = $value;
+    }
 }
 
 function order_progress_percent(string $status): int

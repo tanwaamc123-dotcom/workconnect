@@ -582,7 +582,7 @@ function bootstrap_reference_data(PDO $pdo): void
     $pdo->exec("INSERT INTO order_status (name,label,sort_order) VALUES
         ('pending','Pending',1),('in_progress','In progress',2),('review','Needs review',3),('completed','Completed',4),('cancelled','Cancelled',5) ON CONFLICT(name) DO NOTHING");
     $pdo->exec("INSERT INTO system_settings (setting_key,setting_value) VALUES
-        ('site_name','WorkConnect'),('site_tagline','Connect. Collaborate. Succeed.'),('support_email','hello@workconnect.test'),('support_phone',''),('contact_ig','https://www.instagram.com/waa_xzz/'),('currency_symbol','฿'),('platform_fee','10'),('topup_minimum','50'),('topup_slip_required','0'),('maintenance_mode','0'),('registration_open','1'),('seller_auto_approval','0'),('demo_mode','0'),('announcement_banner',''),('announcement_banner_duration','15'),('default_theme','light'),('default_language','en'),('default_text_scale','medium'),('default_ui_scale','comfortable'),('default_email_notifications','1'),
+        ('site_name','WorkConnect'),('site_tagline','Connect. Collaborate. Succeed.'),('support_email','hello@workconnect.test'),('support_phone',''),('contact_ig','https://www.instagram.com/waa_xzz/'),('currency_symbol','฿'),('platform_fee','10'),('topup_minimum','50'),('topup_slip_required','0'),('maintenance_mode','0'),('registration_open','1'),('seller_auto_approval','0'),('demo_mode','0'),('announcement_banner',''),('announcement_banner_duration','15'),('default_theme','light'),('default_language','th'),('default_text_scale','medium'),('default_ui_scale','comfortable'),('default_email_notifications','1'),
         ('payment_mode','hosted_promptpay'),('payment_instructions','Pay with PromptPay on the Stripe-hosted page. Your wallet is credited automatically after Stripe confirms the payment.'),('bank_account_name',''),('bank_name',''),('bank_account_number',''),('promptpay_id','') ON CONFLICT(setting_key) DO NOTHING");
 }
 
@@ -624,12 +624,14 @@ function ensure_enhanced_demo_data(PDO $pdo): void
     $password = password_hash('Demo1234!', PASSWORD_DEFAULT);
     $insertUser = $pdo->prepare('INSERT INTO users (role_id,name,email,password_hash,phone,bio,status,theme,language,text_scale,ui_scale,email_notifications,is_demo,wallet_balance) SELECT (SELECT id FROM roles WHERE name=?),?,?,?,?,?,?,?,?,?,?,?,1,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE email=?)');
     $seedUser = static function (string $role, string $name, string $email, string $phone, string $bio, string $status, float $walletBalance = 0.0) use ($insertUser, $password): void {
-        $insertUser->execute([$role, $name, $email, $password, $phone, $bio, $status, 'light', 'en', 'medium', 'comfortable', 1, $walletBalance, $email]);
+        $insertUser->execute([$role, $name, $email, $password, $phone, $bio, $status, 'light', 'th', 'medium', 'comfortable', 1, $walletBalance, $email]);
     };
 
     $seedUser('customer', 'Alex Morgan', 'customer@workconnect.test', '089-555-0101', 'Small business owner building useful digital products.', 'active', 2500);
     $seedUser('seller', 'Ananya Prasert', 'seller@workconnect.test', '089-555-0202', 'Digital designer and web developer focused on clear, useful experiences.', 'active');
     $seedUser('admin', 'Narin Admin', 'admin@workconnect.test', '089-555-0303', 'WorkConnect platform administrator.', 'active');
+    // Demo admin needs an admin role, otherwise capability guards block most admin pages.
+    $pdo->exec("UPDATE users SET admin_role='owner' WHERE email='admin@workconnect.test' AND is_demo=1 AND admin_role=''");
     $seedUser('seller', 'Marcus Tan', 'marcus@workconnect.test', '', 'Brand designer helping teams communicate with confidence.', 'active');
     $seedUser('seller', 'Pimchanok Lee', 'pim@workconnect.test', '', 'Presentation and document specialist.', 'active');
     $seedUser('customer', 'Nina Somchai', 'nina@workconnect.test', '089-555-0404', 'Customer testing a second workflow with more saved services and messages.', 'active', 1800);
@@ -1066,6 +1068,9 @@ function install_demo_data(PDO $pdo): void
         $insertUser->execute(['customer','Alex Morgan','customer@workconnect.test',$password,'089-555-0101','Small business owner building useful digital products.']);
         $insertUser->execute(['seller','Ananya Prasert','seller@workconnect.test',$password,'089-555-0202','Digital designer and web developer focused on clear, useful experiences.']);
         $insertUser->execute(['admin','Narin Admin','admin@workconnect.test',$password,'089-555-0303','WorkConnect platform administrator.']);
+        $pdo->prepare('UPDATE users SET language=? WHERE is_demo=1')->execute([default_language_setting('th')]);
+        // Demo admin needs an admin role, otherwise capability guards block most admin pages.
+        $pdo->exec("UPDATE users SET admin_role='owner' WHERE email='admin@workconnect.test' AND is_demo=1 AND admin_role=''");
         $insertUser->execute(['seller','Marcus Tan','marcus@workconnect.test',$password,'','Brand designer helping teams communicate with confidence.']);
         $insertUser->execute(['seller','Pimchanok Lee','pim@workconnect.test',$password,'','Presentation and document specialist.']);
 

@@ -11,7 +11,8 @@
                 <input id="hero-query" name="q" type="search" placeholder="<?= e(t('hero_search', $lang)) ?>">
                 <button class="button button-dark" type="submit"><?= e(t('search_button', $lang)) ?> <span aria-hidden="true">→</span></button>
             </form>
-            <div class="trust-line"><?php if ($marketplaceHasData): ?><span class="avatar-stack"><i>W</i><i>C</i></span><span><strong><?= e(t('real_accounts', $lang, ['count' => number_format($publicUserCount), 'label' => $publicUserCount === 1 ? 'account' : 'accounts'])) ?></strong> growing with WorkConnect.</span><?php else: ?><span class="clean-signal">○</span><span><?= e(t('marketplace_clean_ready', $lang)) ?></span><?php endif; ?></div>
+            <?php $showcase = demo_showcase_active(); $memberCount = $showcase ? demo_showcase_member_count() : $publicUserCount; ?>
+            <div class="trust-line"><?php if ($showcase || ($marketplaceHasData && $publicUserCount >= 50)): ?><span class="avatar-stack is-people"><i>ณ</i><i>P</i><i>ภ</i><i>M</i><i>+</i></span><span><strong><?= e($lang === 'th' ? number_format($memberCount) . '+ สมาชิก' : number_format($memberCount) . '+ members') ?></strong> <?= e($lang === 'th' ? 'ใช้ WorkConnect จ้างงานและรับงาน' : 'hire and get hired on WorkConnect') ?><?php if ($showcase): ?> <em class="demo-pill"><?= e($lang === 'th' ? 'เดโม' : 'Demo') ?></em><?php endif; ?></span><?php elseif ($marketplaceHasData): ?><span class="clean-signal">✓</span><span><?= e($lang === 'th' ? 'ผู้ขายยืนยันตัวตน · ชำระเงินปลอดภัย · ติดตามงานได้ทุกขั้น' : 'Verified sellers · Protected payments · Clear progress') ?></span><?php else: ?><span class="clean-signal">○</span><span><?= e(t('marketplace_clean_ready', $lang)) ?></span><?php endif; ?></div>
             <div class="hero-highlights">
                 <article><b>✓</b><span><strong><?= e(t('benefit_secure_title', $lang)) ?></strong><small><?= e(t('benefit_secure_desc', $lang)) ?></small></span></article>
                 <article><b>↗</b><span><strong><?= e(t('benefit_comm_title', $lang)) ?></strong><small><?= e(t('benefit_comm_desc', $lang)) ?></small></span></article>
@@ -47,11 +48,6 @@
 </section>
 <?php endif; ?>
 
-<section class="home-activity-section">
-    <div class="container">
-        <?= activity_panel_html('public', 0, $lang) ?>
-    </div>
-</section>
 
 <section class="onboarding-strip">
     <div class="container">

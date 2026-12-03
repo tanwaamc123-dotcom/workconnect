@@ -7,22 +7,24 @@ $publicTheme = $prefs['theme'];
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="WorkConnect connects clients with skilled freelancers for quality digital services.">
+    <meta name="description" content="<?= e(site_name_setting() . ' — ' . site_tagline_setting()) ?>">
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <?php if ($page !== 'home'): ?><link rel="stylesheet" href="assets/css/apple-ui.css?v=<?= filemtime(__DIR__ . '/../assets/css/apple-ui.css') ?>"><?php endif; ?>
+    <link rel="stylesheet" href="assets/css/motion.css?v=<?= filemtime(__DIR__ . '/../assets/css/motion.css') ?>">
+    <link rel="stylesheet" href="assets/css/polish.css?v=<?= filemtime(__DIR__ . '/../assets/css/polish.css') ?>">
 </head>
 <body class="public-page<?= $page !== 'home' ? ' apple-shell' : '' ?> theme-<?= e($publicTheme) ?> text-<?= e($prefs['text_scale']) ?> ui-<?= e($prefs['ui_scale']) ?>" data-page="<?= htmlspecialchars($page) ?>" data-theme="<?= e($publicTheme) ?>" data-language="<?= e($prefs['language']) ?>" data-text-scale="<?= e($prefs['text_scale']) ?>" data-ui-scale="<?= e($prefs['ui_scale']) ?>" data-preference-source="guest">
 <a class="skip-link" href="#main-content"><?= e($prefs['language'] === 'th' ? 'ข้ามไปเนื้อหาหลัก' : 'Skip to main content') ?></a>
 <?php $servicesPage = !empty($user) ? 'marketplace' : 'services'; $aboutPage = !empty($user) ? 'about-workspace' : 'about'; $searchPage = !empty($user) ? 'marketplace' : 'search'; ?>
 <header class="site-header">
     <div class="container nav-wrap">
-        <a class="brand" href="?page=home" aria-label="WorkConnect home">
+        <a class="brand" href="?page=home" aria-label="<?= e(site_name_setting()) ?> home">
             <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>WorkConnect</span>
+            <span><?= e(site_name_setting()) ?></span>
         </a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="main-navigation" aria-expanded="false"><span></span><span></span></button>
         <nav class="main-nav" id="main-navigation" aria-label="Main navigation">

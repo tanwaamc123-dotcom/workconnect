@@ -141,6 +141,14 @@ if (($_GET['page'] ?? '') === 'sync') {
     exit;
 }
 
+if (($_GET['page'] ?? '') === 'demo-activity') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $feedLang = ((string) ($_GET['lang'] ?? '')) === 'th' ? 'th' : 'en';
+    echo json_encode(['items' => demo_showcase_active() ? demo_activity_feed($feedLang) : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 if (($_GET['page'] ?? '') === 'stream') {
     $user = require_auth();
     $orderId = authorized_order_id_for_user($user, (int) ($_GET['order'] ?? 0));
@@ -347,7 +355,8 @@ if (maintenance_mode_enabled() && ($user['role'] ?? '') !== 'admin' && !in_array
 }
 
 $pageTitles = page_titles();
-$title = ($pageTitles[$page] ?? 'WorkConnect') . ' | WorkConnect';
+$siteName = site_name_setting();
+$title = ($pageTitles[$page] ?? $siteName) . ' | ' . $siteName;
 
 if ($page === 'admin-export') {
     $user = require_role('admin');

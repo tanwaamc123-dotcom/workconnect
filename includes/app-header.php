@@ -10,13 +10,15 @@ $walletBalance = (float) $realtimeBootstrap['wallet_balance'];
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="WorkConnect workspace">
+    <meta name="description" content="<?= e(site_name_setting()) ?> workspace">
     <title><?= e($title) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="assets/css/apple-ui.css?v=<?= filemtime(__DIR__ . '/../assets/css/apple-ui.css') ?>">
+    <link rel="stylesheet" href="assets/css/motion.css?v=<?= filemtime(__DIR__ . '/../assets/css/motion.css') ?>">
+    <link rel="stylesheet" href="assets/css/polish.css?v=<?= filemtime(__DIR__ . '/../assets/css/polish.css') ?>">
 </head>
 <body class="workspace-page theme-<?= e($prefs['theme']) ?> apple-shell text-<?= e($prefs['text_scale']) ?> ui-<?= e($prefs['ui_scale']) ?>" data-page="<?= e($page) ?>" data-theme="<?= e($prefs['theme']) ?>" data-language="<?= e($prefs['language']) ?>" data-text-scale="<?= e($prefs['text_scale']) ?>" data-ui-scale="<?= e($prefs['ui_scale']) ?>" data-preference-source="<?= e(($user['role'] ?? '') === 'admin' ? 'admin' : 'user') ?>" data-unread-notifications="<?= $notificationCount ?>" data-unread-messages="<?= $messageCount ?>">
 <a class="skip-link" href="#main-content"><?= e($prefs['language'] === 'th' ? 'ข้ามไปเนื้อหาหลัก' : 'Skip to main content') ?></a>
@@ -58,7 +60,7 @@ $adminRouteCapabilities = [
 ?>
 <header class="workspace-topbar">
     <button class="workspace-menu" type="button" aria-label="Open workspace navigation" aria-controls="workspace-navigation" aria-expanded="false"><span></span><span></span></button>
-    <a class="brand" href="<?= e(role_home($user['role'])) ?>"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>WorkConnect</span></a>
+    <a class="brand" href="<?= e(role_home($user['role'])) ?>"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e(site_name_setting()) ?></span></a>
     <span class="workspace-role"><?= e($user['role_label']) ?> workspace</span>
     <form class="workspace-search" action="" method="get" role="search">
         <input type="hidden" name="page" value="marketplace">
@@ -82,7 +84,7 @@ $adminRouteCapabilities = [
             <?php endforeach; ?>
         <?php endforeach; ?>
     </nav>
-    <div class="sidebar-footer-links"><?php if (demo_management_allowed($user) && demo_is_installed() && ($user['role'] !== 'admin' || admin_can($user, 'system.manage'))): ?><a class="sidebar-demo-link" href="?page=admin-settings#demo"><i></i><span><strong>Demo data active</strong><small>Manage demo</small></span></a><?php endif; ?><a class="workspace-home-link" href="?page=home"><?= icon_svg('arrow-left') ?><span>WorkConnect Home</span></a></div>
+    <div class="sidebar-footer-links"><?php if (demo_management_allowed($user) && demo_is_installed() && ($user['role'] !== 'admin' || admin_can($user, 'system.manage'))): ?><a class="sidebar-demo-link" href="?page=admin-settings#demo-tools"><i></i><span><strong>Demo data active</strong><small>Manage demo</small></span></a><?php endif; ?><a class="workspace-home-link" href="?page=home"><?= icon_svg('arrow-left') ?><span><?= e(site_name_setting()) ?> Home</span></a></div>
     <form method="post" class="sidebar-logout"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="logout"><button type="submit"><i><?= icon_svg('logout') ?></i> Sign out</button></form>
 </aside>
 <main class="workspace-main" id="main-content" tabindex="-1">

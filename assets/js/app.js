@@ -71,6 +71,8 @@ document.addEventListener('keydown', (event) => {
     setMainNavigationState(false);
 });
 
+const uiThai = document.body.dataset.language === 'th';
+
 const toastState = {
     stack: null,
     counter: 0,
@@ -413,19 +415,37 @@ if (preferenceForm) {
     });
 }
 
-document.querySelectorAll('[data-topup-amount]').forEach((button) => {
-    button.addEventListener('click', () => {
-        const input = document.querySelector('#topup-amount');
-        if (!input) return;
-        input.value = button.dataset.topupAmount || input.value;
+(() => {
+    const input = document.querySelector('#topup-amount[data-topup-min]');
+    if (!input) return;
+    const hint = document.querySelector('#topup-amount-hint');
+    const defaultHint = hint ? hint.textContent : '';
+    const minimum = Number(input.dataset.topupMin) || 50;
+    const validate = () => {
+        const raw = input.value.trim();
+        const amount = Number(raw);
+        let message = '';
+        if (raw === '' || !Number.isFinite(amount) || amount < minimum) message = input.dataset.msgMin || '';
+        else if (!Number.isInteger(amount)) message = input.dataset.msgWhole || '';
+        input.setCustomValidity(message);
+        input.closest('.topup-amount-input')?.classList.toggle('is-invalid', message !== '');
+        if (hint) {
+            hint.textContent = message || defaultHint;
+            hint.classList.toggle('is-error', message !== '');
+        }
+        return message === '';
+    };
+    input.addEventListener('input', validate);
+    input.form?.addEventListener('submit', (event) => {
+        if (validate()) return;
+        event.preventDefault();
         input.focus();
-        button.animate?.([
-            { transform: 'translateY(0) scale(1)' },
-            { transform: 'translateY(-1px) scale(1.03)' },
-            { transform: 'translateY(0) scale(1)' },
-        ], { duration: 220, easing: 'ease-out' });
+        input.closest('.topup-amount-input')?.animate?.([
+            { transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' },
+            { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' },
+        ], { duration: 320, easing: 'ease-out' });
     });
-});
+})();
 
 const animateTargets = [...document.querySelectorAll('[data-animate]')];
 if (animateTargets.length) {
@@ -447,8 +467,10 @@ if (animateTargets.length) {
 const realtimeState = {
     notificationVersion: null,
     orderVersion: null,
-    notificationCount: Number(document.body.dataset.unreadNotifications || 0),
-    messageCount: Number(document.body.dataset.unreadMessages || 0),
+    // null = unknown until the first sync, so a page without these attributes (public pages)
+    // never announces existing unread items as "new".
+    notificationCount: document.body.dataset.unreadNotifications !== undefined ? Number(document.body.dataset.unreadNotifications || 0) : null,
+    messageCount: document.body.dataset.unreadMessages !== undefined ? Number(document.body.dataset.unreadMessages || 0) : null,
     loading: false,
     fallbackTimer: null,
 };
@@ -509,18 +531,18 @@ function applyRealtimeData(data) {
     if (realtimeState.notificationCount !== null && nextNotificationCount > realtimeState.notificationCount) {
         showToast({
             type: 'announcement',
-            title: 'New notification',
-            message: `You have ${nextNotificationCount.toLocaleString()} unread notification${nextNotificationCount === 1 ? '' : 's'}.`,
-            actionLabel: 'Open notifications',
+            title: uiThai ? 'มีการแจ้งเตือนใหม่' : 'New notification',
+            message: uiThai ? `คุณมีการแจ้งเตือนที่ยังไม่อ่าน ${nextNotificationCount.toLocaleString()} รายการ` : `You have ${nextNotificationCount.toLocaleString()} unread notification${nextNotificationCount === 1 ? '' : 's'}.`,
+            actionLabel: uiThai ? 'เปิดการแจ้งเตือน' : 'Open notifications',
             actionHref: '?page=notifications',
         });
     }
     if (realtimeState.messageCount !== null && nextMessageCount > realtimeState.messageCount) {
         showToast({
             type: 'message',
-            title: 'New message',
-            message: `You have ${nextMessageCount.toLocaleString()} unread message${nextMessageCount === 1 ? '' : 's'}.`,
-            actionLabel: 'Open messages',
+            title: uiThai ? 'มีข้อความใหม่' : 'New message',
+            message: uiThai ? `คุณมีข้อความที่ยังไม่อ่าน ${nextMessageCount.toLocaleString()} ข้อความ` : `You have ${nextMessageCount.toLocaleString()} unread message${nextMessageCount === 1 ? '' : 's'}.`,
+            actionLabel: uiThai ? 'เปิดข้อความ' : 'Open messages',
             actionHref: '?page=messages',
         });
     }
@@ -585,3 +607,202 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('focus', () => {
     pollRealtime();
 });
+
+/* ---------------------------------------------------------------------------
+ * Motion layer (see assets/css/motion.css). Skipped entirely for people who
+ * prefer reduced motion, and on the auth pages which have their own motion.
+ * ------------------------------------------------------------------------- */
+(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    root.classList.add('wc-motion');
+
+    // 1. Staggered reveal for cards, panels and list rows.
+    const revealSelector = [
+        '.workspace-main .app-heading', '.metric-grid article', '.topup-stat-grid article', '.topup-hero-card',
+        '.finance-summary article', '.data-panel', '.dashboard-panel', '.settings-card', '.form-panel',
+        '.app-service-card', '.service-card', '.notification-list > a', '.conversation-list > a',
+        '.order-rows > a', '.table-panel', '.topup-hero', '.topup-history', '.profile-summary',
+        '.app-empty', '.empty-state',
+    ].join(',');
+    const revealTargets = document.body.classList.contains('auth-page')
+        ? []
+        : [...document.querySelectorAll(revealSelector)].filter((el) => !el.closest('[data-animate]') && !el.parentElement?.closest('.wc-reveal'));
+    const siblingIndex = new Map();
+    revealTargets.forEach((el) => {
+        const index = siblingIndex.get(el.parentElement) ?? 0;
+        siblingIndex.set(el.parentElement, index + 1);
+        el.style.setProperty('--wc-i', String(Math.min(index, 8)));
+        el.classList.add('wc-reveal');
+    });
+    const show = (el) => el.classList.add('wc-in');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                show(entry.target);
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+        revealTargets.forEach((el) => observer.observe(el));
+    } else {
+        revealTargets.forEach(show);
+    }
+    // Safety net: never leave content hidden (e.g. printing, odd layouts).
+    window.setTimeout(() => revealTargets.forEach(show), 2500);
+
+    // 2. Count-up for numbers in stat cards (keeps the original formatting).
+    const countPattern = /^(\D*?)([\d,]+)(\.\d+)?(\D*)$/;
+    document.querySelectorAll('.metric-grid strong, .topup-stat-grid strong:not([data-wallet-balance]), .topup-hero-card strong').forEach((el) => {
+        const text = el.textContent.trim();
+        const match = text.match(countPattern);
+        if (!match || el.children.length) return;
+        const [, prefix, intPart, decimals = '', suffix] = match;
+        const target = Number(intPart.replace(/,/g, '') + decimals);
+        if (!Number.isFinite(target) || target <= 0) return;
+        const places = decimals ? decimals.length - 1 : 0;
+        const useGrouping = intPart.includes(',');
+        const format = (value) => prefix + value.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places, useGrouping }) + suffix;
+        const duration = 900;
+        let start = null;
+        const step = (now) => {
+            start ??= now;
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = progress < 1 ? format(target * eased) : text;
+            if (progress < 1) requestAnimationFrame(step);
+        };
+        el.textContent = format(0);
+        requestAnimationFrame(step);
+    });
+
+    // 3. Press ripple on buttons.
+    document.addEventListener('pointerdown', (event) => {
+        const button = event.target.closest?.('.button, .topup-presets button, .filter-chips button');
+        if (!button || button.disabled) return;
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 2.2;
+        const ripple = document.createElement('span');
+        ripple.className = 'wc-ripple';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+        button.classList.add('wc-ripple-host');
+        button.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    });
+
+    // 4. Thin progress bar while navigating to another page.
+    const bar = document.createElement('div');
+    bar.className = 'wc-page-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    const startProgress = () => {
+        bar.classList.remove('is-active');
+        void bar.offsetWidth;
+        bar.classList.add('is-active');
+    };
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest?.('a[href]');
+        if (!link || link.target || link.hasAttribute('download')) return;
+        const url = new URL(link.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+        startProgress();
+    });
+    document.addEventListener('submit', (event) => {
+        if (!event.defaultPrevented && !event.target.target) startProgress();
+    });
+    // Coming back via the back/forward cache must not show a stuck bar.
+    window.addEventListener('pageshow', () => bar.classList.remove('is-active'));
+})();
+
+/* ---------------------------------------------------------------------------
+ * Demo showcase: small "live activity" popups (someone hired / reviewed /
+ * joined) so the demo marketplace feels busy. The server only returns items
+ * while demo mode is on and demo data is installed; otherwise nothing shows.
+ * ------------------------------------------------------------------------- */
+(() => {
+    const page = document.body.dataset.page || '';
+    const allowedPages = ['home', 'services', 'service-detail', 'marketplace', 'marketplace-detail', 'dashboard', 'about', 'how-it-works'];
+    if (!allowedPages.includes(page) || document.body.classList.contains('auth-page')) return;
+    if (sessionStorage.getItem('wc-demo-activity-off') === '1') return;
+
+    const lang = uiThai ? 'th' : 'en';
+    const icons = { order: 'order', review: 'review', join: 'account', save: 'review' };
+    let queue = [];
+    let shown = 0;
+    let timer = null;
+    const MAX_PER_PAGE = 8;
+
+    const holder = document.createElement('div');
+    holder.className = 'wc-live-activity';
+    holder.setAttribute('role', 'status');
+    holder.setAttribute('aria-live', 'polite');
+    document.body.appendChild(holder);
+
+    const fetchFeed = async () => {
+        const url = new URL(window.location.href);
+        url.search = `?page=demo-activity&lang=${lang}`;
+        try {
+            const response = await fetch(url.toString(), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+            if (!response.ok) return [];
+            const data = await response.json();
+            return Array.isArray(data.items) ? data.items : [];
+        } catch (error) {
+            return [];
+        }
+    };
+
+    const showNext = async () => {
+        if (document.hidden) return schedule(4000);
+        if (!queue.length) queue = await fetchFeed();
+        const item = queue.shift();
+        if (!item) return; // demo showcase not active: stay quiet
+        const card = document.createElement('a');
+        card.className = `wc-live-card is-${item.kind}`;
+        card.href = item.href || '#';
+        const avatar = document.createElement('span');
+        avatar.className = 'wc-live-avatar';
+        avatar.textContent = (item.name || '?').trim().charAt(0);
+        const badge = document.createElement('i');
+        badge.innerHTML = appleInterfaceIcon(icons[item.kind] || 'info');
+        avatar.appendChild(badge);
+        const copy = document.createElement('span');
+        copy.className = 'wc-live-copy';
+        const line = document.createElement('strong');
+        line.textContent = `${item.name} · ${item.city}`;
+        const message = document.createElement('span');
+        message.textContent = item.message;
+        const meta = document.createElement('small');
+        meta.append(document.createElement('b'), document.createTextNode(item.ago || ''));
+        copy.append(line, message, meta);
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'wc-live-close';
+        close.setAttribute('aria-label', uiThai ? 'ปิดกิจกรรมสด' : 'Hide live activity');
+        close.innerHTML = appleInterfaceIcon('close');
+        close.addEventListener('click', (event) => {
+            event.preventDefault();
+            sessionStorage.setItem('wc-demo-activity-off', '1');
+            window.clearTimeout(timer);
+            card.classList.add('is-leaving');
+            window.setTimeout(() => holder.remove(), 300);
+        });
+        card.append(avatar, copy, close);
+        holder.replaceChildren(card);
+        shown += 1;
+        window.setTimeout(() => {
+            card.classList.add('is-leaving');
+            window.setTimeout(() => card.remove(), 350);
+        }, 6000);
+        if (shown < MAX_PER_PAGE) schedule(14000 + Math.random() * 12000);
+    };
+
+    const schedule = (delay) => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(showNext, delay);
+    };
+    schedule(5000);
+})();

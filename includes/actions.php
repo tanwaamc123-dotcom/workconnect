@@ -75,7 +75,7 @@ function action_install_demo(): never
     }
     install_demo_data(db());
     flash('success', 'Demo workspace is ready. Choose a role to explore the complete workflow.');
-    redirect('?page=admin-settings#demo');
+    redirect_back('?page=admin-settings#demo-tools');
 }
 
 function action_clear_demo(): never
@@ -86,15 +86,15 @@ function action_clear_demo(): never
     }
     if (!demo_is_installed()) {
         flash('info', 'There is no demo data to clear.');
-        redirect('?page=admin-settings#demo');
+        redirect('?page=admin-settings#demo-tools');
     }
     $user = current_user();
     $demoSession = $user && (int) $user['is_demo'] === 1;
     if ($demoSession) logout_user();
     $deleted = clear_demo_data(db());
     if ($demoSession) session_start();
-    flash('success', sprintf('Demo cleared: %d users, %d services, and %d orders removed. Real data was kept.', $deleted['users'], $deleted['services'], $deleted['orders']));
-    redirect('?page=admin-settings#demo');
+    flash('success', sprintf('Demo cleared: %d users, %d services, and %d orders removed. Real data was kept. Demo mode stays on, so you can reinstall or switch it off in System settings.', $deleted['users'], $deleted['services'], $deleted['orders']));
+    redirect('?page=admin-settings#demo-tools');
 }
 
 function action_subscribe(): never
@@ -757,7 +757,10 @@ function action_topup_wallet(): never
     }
     $minimumSatang = max(5000, amount_to_satang((string) topup_minimum_setting(50)));
     if ($amountSatang < $minimumSatang || $amountSatang > 100000000) {
-        throw new RuntimeException('Please enter a top up amount of at least ' . money_satang($minimumSatang) . '.');
+        throw new PublicRuntimeException('Please enter a top up amount of at least ' . money_satang($minimumSatang) . '.');
+    }
+    if ($amountSatang % 100 !== 0) {
+        throw new PublicRuntimeException('Please enter a whole baht amount.');
     }
     db()->beginTransaction();
     try {
@@ -2317,10 +2320,34 @@ function action_admin_settings(): never
     $validated['default_language'] = pick_value($validated['default_language'], ['en', 'th'], 'en');
     $validated['default_text_scale'] = pick_value($validated['default_text_scale'], ['small', 'medium', 'large', 'xl'], 'medium');
     $validated['default_ui_scale'] = pick_value($validated['default_ui_scale'], ['compact', 'comfortable', 'roomy'], 'comfortable');
-    foreach ($validated as $key => $value) {
-        set_system_setting($key, mb_substr($value, 0, $key === 'payment_instructions' || $key === 'announcement_banner' ? 2000 : 255));
+    $demoWasEnabled = demo_mode_enabled();
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        foreach ($validated as $key => $value) {
+            set_system_setting($key, mb_substr($value, 0, $key === 'payment_instructions' || $key === 'announcement_banner' ? 2000 : 255));
+        }
+        $languageAppliedTo = 0;
+        if (isset($_POST['apply_language_to_all'])) {
+            // Users keep their own language column, so the system default alone never changes existing accounts.
+            $statement = $pdo->prepare('UPDATE users SET language=?,updated_at=CURRENT_TIMESTAMP WHERE language<>?');
+            $statement->execute([$validated['default_language'], $validated['default_language']]);
+            $languageAppliedTo = $statement->rowCount();
+            $_SESSION['admin_ui_language'] = $validated['default_language'];
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $error;
     }
-    audit_event((int) $admin['id'], 'system_settings_changed', 'system', 0, ['keys' => array_keys($validated)]);
-    flash('success', 'System settings saved.');
-    redirect('?page=admin-settings');
+    audit_event((int) $admin['id'], 'system_settings_changed', 'system', 0, ['keys' => array_keys($validated), 'language_applied_to' => $languageAppliedTo]);
+    $message = 'System settings saved.';
+    if ($languageAppliedTo > 0) {
+        $message .= sprintf(' Language updated for %d existing account(s).', $languageAppliedTo);
+    }
+    if (!$demoWasEnabled && $validated['demo_mode'] === '1') {
+        $message .= ' Demo mode is on: use "Install demo data" below to load the sample workspace.';
+    }
+    flash('success', $message);
+    redirect('?page=admin-settings' . ($validated['demo_mode'] === '1' && !$demoWasEnabled ? '#demo-tools' : ''));
 }

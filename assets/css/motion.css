@@ -1,0 +1,170 @@
+/*
+ * WorkConnect motion layer.
+ * Loaded after the base styles. Everything here is progressive: classes are
+ * added by app.js, so pages stay fully visible without JavaScript, and every
+ * effect is switched off for people who prefer reduced motion.
+ */
+:root{
+    --wc-ease-out:cubic-bezier(.16,1,.3,1);
+    --wc-ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes wc-rise{
+    from{opacity:0;translate:0 18px;scale:.985;filter:blur(3px)}
+    to{opacity:1;translate:0 0;scale:1;filter:blur(0)}
+}
+@keyframes wc-heading-in{
+    from{opacity:0;translate:0 10px}
+    to{opacity:1;translate:0 0}
+}
+@keyframes wc-ripple{
+    from{opacity:.32;scale:0}
+    to{opacity:0;scale:1}
+}
+@keyframes wc-progress{
+    0%{transform:scaleX(0)}
+    40%{transform:scaleX(.55)}
+    100%{transform:scaleX(.92)}
+}
+@keyframes wc-glow{
+    0%,100%{box-shadow:0 0 0 0 rgba(0,113,227,0)}
+    50%{box-shadow:0 0 0 6px rgba(0,113,227,.12)}
+}
+@keyframes wc-pop{
+    0%{scale:1}
+    40%{scale:1.08}
+    100%{scale:1}
+}
+
+/* Scroll / load reveal with a gentle stagger between siblings. */
+.wc-motion .wc-reveal{opacity:0}
+.wc-motion .wc-reveal.wc-in{
+    animation:wc-rise .7s var(--wc-ease-out) both;
+    animation-delay:calc(var(--wc-i,0) * 70ms);
+}
+.wc-motion .app-heading.wc-reveal.wc-in{animation-name:wc-heading-in;animation-duration:.55s}
+
+/* Hover lift for cards (uses the individual `translate` property so it
+   composes with any transform the base styles already apply). */
+.wc-motion :is(.metric-grid article,.topup-stat-grid article,.topup-hero-card,.finance-summary article,.onboarding-card,.category-item,.step){
+    transition:translate .35s var(--wc-ease-out),box-shadow .35s var(--wc-ease-out);
+}
+.wc-motion :is(.metric-grid article,.topup-stat-grid article,.topup-hero-card,.finance-summary article,.onboarding-card,.category-item,.step):hover{
+    translate:0 -3px;
+    box-shadow:0 18px 40px rgba(15,23,42,.10);
+}
+.wc-motion :is(.app-service-card,.service-card) img{
+    transition:scale .6s var(--wc-ease-out);
+}
+.wc-motion :is(.app-service-card,.service-card):hover img{scale:1.04}
+
+/* Icons in metric cards pop when the card is hovered. */
+.wc-motion .metric-grid article:hover .metric-icon{animation:wc-pop .45s var(--wc-ease-spring)}
+
+/* Sidebar / navigation links slide slightly toward the pointer. */
+.wc-motion :is(.workspace-sidebar nav a,.dashboard-nav a){
+    transition:translate .25s var(--wc-ease-out),background-color .25s ease,color .25s ease;
+}
+.wc-motion :is(.workspace-sidebar nav a,.dashboard-nav a):hover{translate:3px 0}
+
+/* Press ripple on buttons. */
+.wc-ripple-host{position:relative;overflow:hidden;isolation:isolate}
+.wc-ripple{
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+    background:currentColor;
+    z-index:-1;
+    animation:wc-ripple .6s var(--wc-ease-out) forwards;
+}
+
+/* Focus glow on form fields. */
+.wc-motion :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]){
+    transition:border-color .2s ease,box-shadow .25s var(--wc-ease-out),background-color .2s ease;
+}
+
+/* Thin progress bar shown while the next page loads. */
+.wc-page-progress{
+    position:fixed;
+    inset:0 0 auto 0;
+    height:3px;
+    z-index:9999;
+    pointer-events:none;
+    transform-origin:0 50%;
+    transform:scaleX(0);
+    background:linear-gradient(90deg,#0071e3,#34c759);
+    opacity:0;
+    transition:opacity .2s ease;
+}
+.wc-page-progress.is-active{
+    opacity:1;
+    animation:wc-progress 2.4s var(--wc-ease-out) forwards;
+}
+
+/* Top up: amount field. */
+.topup-minimum-note{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:18px 0 6px;
+    padding:12px 14px;
+    border-radius:14px;
+    background:rgba(0,113,227,.07);
+    color:inherit;
+}
+.topup-minimum-note>span{
+    display:inline-flex;
+    width:30px;
+    height:30px;
+    flex:0 0 30px;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    background:rgba(0,113,227,.14);
+    color:#0071e3;
+}
+.topup-minimum-note svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.topup-minimum-note p{margin:0;font-size:13px;font-weight:600}
+.topup-amount-input{
+    position:relative;
+    display:flex;
+    align-items:center;
+    margin-top:8px;
+}
+.topup-amount-input>b{
+    position:absolute;
+    left:16px;
+    font-size:18px;
+    font-weight:700;
+    opacity:.55;
+    pointer-events:none;
+}
+.topup-amount-field .topup-amount-input input{
+    width:100%;
+    padding-left:38px!important;
+    font-size:20px!important;
+    font-weight:700;
+    letter-spacing:.01em;
+}
+.wc-motion .topup-amount-input input:focus{animation:wc-glow 1.8s ease-in-out infinite}
+.topup-amount-input.is-invalid input{
+    border-color:#e5484d!important;
+    box-shadow:0 0 0 4px rgba(229,72,77,.12)!important;
+    animation:none;
+}
+.topup-amount-hint{
+    display:block;
+    margin-top:8px;
+    font-size:12px;
+    opacity:.75;
+    transition:color .2s ease,opacity .2s ease;
+}
+.topup-amount-hint.is-error{color:#e5484d;opacity:1;font-weight:600}
+.theme-dark .topup-minimum-note{background:rgba(10,132,255,.14)}
+.theme-dark .topup-minimum-note>span{background:rgba(10,132,255,.22);color:#4da3ff}
+
+@media(prefers-reduced-motion:reduce){
+    .wc-motion .wc-reveal{opacity:1!important;animation:none!important}
+    .wc-ripple,.wc-page-progress{display:none!important}
+    .wc-motion *{translate:none!important;scale:none!important}
+}

@@ -91,6 +91,16 @@ function require_auth(): array
 {
     $user = current_user();
     if (!$user) {
+        // Background requests (realtime polling) must never become the post-login destination.
+        $requestedPage = (string) ($_GET['page'] ?? '');
+        $wantsJson = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+        if (in_array($requestedPage, ['sync', 'stream'], true) || $wantsJson) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo '{"error":"unauthenticated"}';
+            exit;
+        }
         $_SESSION['intended_url'] = safe_return_to((string) ($_SERVER['REQUEST_URI'] ?? ''), '?page=home');
         flash('info', 'Please sign in to continue.');
         redirect('?page=login');
